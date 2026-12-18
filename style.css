@@ -1164,7 +1164,8 @@ input[type="text"]:focus, input[type="password"]:focus {
     animation: bob 3.2s ease-in-out infinite;
     pointer-events: none;
 }
-.santa-photo img {
+.santa-photo img,
+.santa-art {
     display: block;
     width: 100%;
     height: 100%;
@@ -1217,10 +1218,41 @@ input[type="text"]:focus, input[type="password"]:focus {
 .footer .credit a { color: inherit; }
 @media (max-width: 720px) {
     .santa-photo { width: 78px; height: 78px; right: 5%; bottom: 22px; }
-    .santa-photo img { border-width: 3px; box-shadow: 0 0 0 3px var(--chili), 0 0 18px rgba(233, 185, 73, 0.5); }
+    .santa-photo img, .santa-art { border-width: 3px; box-shadow: 0 0 0 3px var(--chili), 0 0 18px rgba(233, 185, 73, 0.5); }
     .ho { font-size: 0.8rem; top: -10px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .santa-photo { animation: none; }
     .ho { animation: none; opacity: 1; }
+}
+
+/* Cartoon Santa: waving arm and blinking eyes */
+.santa-art { background: #0b3326; }
+.santa-arm { transform-box: fill-box; transform-origin: 0% 100%; animation: santa-wave 1.4s ease-in-out infinite alternate; }
+.santa-eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+@keyframes santa-wave { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@media (prefers-reduced-motion: reduce) { .santa-arm, .santa-eyes { animation: none; } }
+
+/* Full-length Santa standing in the snow: no frame */
+.santa-photo { width: 104px; height: 144px; bottom: 8px; right: 7%; animation-name: santa-bob; }
+.santa-photo::after { content: none; }
+.santa-photo .santa-art {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+.santa-photo .ho { right: 88%; top: -4px; }
+@keyframes santa-bob {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+    50% { transform: translateY(-5px) rotate(1.5deg); }
+}
+@media (max-width: 720px) {
+    .santa-photo { width: 70px; height: 97px; bottom: 10px; right: 5%; }
+    .santa-photo .santa-art { border: 0; box-shadow: none; }
 }
