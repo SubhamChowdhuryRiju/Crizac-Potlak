@@ -59,6 +59,7 @@ navs.mine.addEventListener('click', () => { dishTarget = null; show('mine'); });
 navs.admin.addEventListener('click', () => show('admin'));
 
 function renderAuth() {
+    document.body.dataset.auth = session ? session.role : 'none';
     const loggedIn = !!session;
     $('nav-login').hidden = loggedIn;
     $('nav-logout').hidden = !loggedIn;
