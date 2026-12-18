@@ -5,6 +5,7 @@ A small portal for the office potluck.
 - **Admin** logs in, adds people, and gets a username and password to share with each person.
 - **People** log in and add the food they're bringing: name, photo and quantity.
   After saving they can change it **once**. After that it is locked for good (enforced on the server).
+- People can change their own password from the My dish page.
 - **Everyone** can see the menu on the home page.
 
 ## Setup (one time)
