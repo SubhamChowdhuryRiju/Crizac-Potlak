@@ -2,19 +2,19 @@
    Indigo night + marigold garland. The plates are the memorable thing; everything else stays quiet. */
 
 :root {
-    --ink: #1c1e4a;
-    --ink-2: #2b2e6b;
-    --marigold: #f5a524;
-    --marigold-deep: #d9800b;
-    --chili: #c2361c;
-    --leaf: #2e7d4f;
-    --paper: #f4f3fa;
+    --ink: #0f3d2e;
+    --ink-2: #17563f;
+    --marigold: #e9b949;
+    --marigold-deep: #a8790f;
+    --chili: #b3122e;
+    --leaf: #23784a;
+    --paper: #f3f6f4;
     --surface: #ffffff;
-    --line: #dcdbea;
-    --text: #22243f;
-    --muted: #5e6080;
+    --line: #d9e3dd;
+    --text: #1c2a24;
+    --muted: #586a61;
 
-    --display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+    --display: 'Fraunces', Georgia, serif;
     --body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --radius: 14px;
 }
@@ -59,7 +59,7 @@ button { font: inherit; color: inherit; }
     position: relative;
     height: 26px;
     background:
-        radial-gradient(circle at 13px 11px, #ffd166 0 3px, var(--marigold) 3.5px 8px, var(--marigold-deep) 8.5px 10px, transparent 10.5px) 0 0 / 26px 26px repeat-x,
+        radial-gradient(circle at 13px 11px, #fff3c4 0 3px, var(--marigold) 3.5px 8px, var(--marigold-deep) 8.5px 10px, transparent 10.5px) 0 0 / 26px 26px repeat-x,
         var(--ink);
     z-index: 2;
 }
@@ -128,7 +128,7 @@ button { font: inherit; color: inherit; }
     padding: 0.45rem 1.1rem;
     cursor: pointer;
 }
-.nav-btn:hover { background: #ffe3ad; }
+.nav-btn:hover { background: #f7e2a8; }
 .nav-btn-ghost {
     background: transparent;
     color: #fff;
@@ -238,7 +238,7 @@ button { font: inherit; color: inherit; }
     cursor: pointer;
     text-align: left;
 }
-.tally-btn:hover { border-color: var(--marigold); background: rgba(245, 165, 36, 0.12); }
+.tally-btn:hover { border-color: var(--marigold); background: rgba(233, 185, 73, 0.12); }
 .tally-label { font-size: 0.85rem; color: rgba(255, 255, 255, 0.7); }
 .tally-label::after { content: ' ›'; color: var(--marigold); }
 .tally-num { font-family: var(--display); font-weight: 700; font-size: 1.6rem; line-height: 1.1; }
@@ -281,8 +281,8 @@ button { font: inherit; color: inherit; }
     box-shadow:
         inset 0 0 0 1px var(--line),
         inset 0 0 0 7px #fff,
-        inset 0 0 0 8px #ebe9f5,
-        0 18px 30px -18px rgba(28, 30, 74, 0.55);
+        inset 0 0 0 8px #e6eee9,
+        0 18px 30px -18px rgba(10, 46, 34, 0.55);
 }
 .plate img {
     display: block;
@@ -319,8 +319,8 @@ button { font: inherit; color: inherit; }
     box-shadow:
         inset 0 0 0 1px var(--line),
         inset 0 0 0 16px #fff,
-        inset 0 0 0 17px #ebe9f5,
-        0 18px 30px -18px rgba(28, 30, 74, 0.4);
+        inset 0 0 0 17px #e6eee9,
+        0 18px 30px -18px rgba(10, 46, 34, 0.4);
 }
 
 /* ---------- Panels and forms ---------- */
@@ -354,7 +354,7 @@ input[type="text"], input[type="password"] {
 input[type="text"]:focus, input[type="password"]:focus {
     outline: none;
     border-color: var(--ink-2);
-    box-shadow: 0 0 0 3px rgba(245, 165, 36, 0.35);
+    box-shadow: 0 0 0 3px rgba(233, 185, 73, 0.35);
 }
 
 .file-drop {
@@ -365,9 +365,9 @@ input[type="text"]:focus, input[type="password"]:focus {
     gap: 0.75rem;
     min-height: 140px;
     padding: 1rem;
-    border: 1.5px dashed #b9b8d4;
+    border: 1.5px dashed #b5c7bd;
     border-radius: var(--radius);
-    background: #faf9fe;
+    background: #f8fbf9;
     cursor: pointer;
     text-align: center;
 }
@@ -381,7 +381,7 @@ input[type="text"]:focus, input[type="password"]:focus {
     border-radius: 50%;
     object-fit: cover;
     border: 7px solid #fff;
-    box-shadow: 0 0 0 1px var(--line), 0 12px 24px -14px rgba(28, 30, 74, 0.5);
+    box-shadow: 0 0 0 1px var(--line), 0 12px 24px -14px rgba(10, 46, 34, 0.5);
 }
 
 .form-error { color: var(--chili); font-size: 0.9rem; font-weight: 500; min-height: 1.2em; margin-bottom: 0.75rem; }
@@ -399,12 +399,12 @@ input[type="text"]:focus, input[type="password"]:focus {
 }
 .save-btn:hover { background: var(--ink-2); }
 .save-btn:disabled { opacity: 0.6; cursor: wait; }
-.secondary-btn { background: #ebe9f5; color: var(--ink); }
-.secondary-btn:hover { background: #dedbf0; }
+.secondary-btn { background: #e6eee9; color: var(--ink); }
+.secondary-btn:hover { background: #d6e2db; }
 #login-submit { width: 100%; }
 
 .warning {
-    background: #fff4dc;
+    background: #fdf3dc;
     border-left: 4px solid var(--marigold);
     color: #6b4200;
     padding: 0.75rem 1rem;
@@ -426,7 +426,7 @@ input[type="text"]:focus, input[type="password"]:focus {
     font-size: 0.85rem;
     font-weight: 600;
 }
-.lock-pill.open { background: #fff4dc; color: #6b4200; }
+.lock-pill.open { background: #fdf3dc; color: #6b4200; }
 .lock-pill.locked { background: #e3f2e9; color: #1e5a37; }
 .mine-current .save-btn { display: block; }
 .note-final { background: #e3f2e9; border-color: #c4e2d0; color: #1e5a37; }
@@ -444,7 +444,7 @@ input[type="text"]:focus, input[type="password"]:focus {
 .credential-title { font-family: var(--display); font-weight: 700; font-size: 1.3rem; color: var(--ink); }
 .credential-note { font-size: 0.9rem; color: var(--muted); margin: 0.25rem 0 0.9rem; }
 .credential-card pre {
-    background: #faf9fe;
+    background: #f8fbf9;
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 1rem;
@@ -465,11 +465,11 @@ input[type="text"]:focus, input[type="password"]:focus {
     padding: 0.8rem 1.25rem;
     border-bottom: 1px solid var(--line);
 }
-.people-table td { padding: 0.85rem 1.25rem; border-bottom: 1px solid #efeef6; vertical-align: middle; }
+.people-table td { padding: 0.85rem 1.25rem; border-bottom: 1px solid #ebf1ed; vertical-align: middle; }
 .people-table tr:last-child td { border-bottom: none; }
 .people-table code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    background: #efeef6;
+    background: #ebf1ed;
     padding: 0.1rem 0.45rem;
     border-radius: 6px;
     font-size: 0.85rem;
@@ -513,7 +513,7 @@ input[type="text"]:focus, input[type="password"]:focus {
     position: fixed;
     inset: 0;
     z-index: 1000;
-    background: rgba(28, 30, 74, 0.55);
+    background: rgba(10, 46, 34, 0.55);
     align-items: center;
     justify-content: center;
     padding: 1rem;
@@ -568,7 +568,7 @@ input[type="text"]:focus, input[type="password"]:focus {
     pointer-events: none;
     transition: opacity 0.2s, transform 0.2s;
     z-index: 2000;
-    box-shadow: 0 10px 30px -10px rgba(28, 30, 74, 0.6);
+    box-shadow: 0 10px 30px -10px rgba(10, 46, 34, 0.6);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -634,14 +634,14 @@ input[type="text"]:focus, input[type="password"]:focus {
     text-underline-offset: 3px;
 }
 .back-link::before { content: '‹ '; text-decoration: none; }
-.tag-you { background: #fff4dc; color: #6b4200; }
+.tag-you { background: #fdf3dc; color: #6b4200; }
 .required-note { color: var(--muted); font-size: 0.88rem; margin-bottom: 1rem; }
 
 /* ---------- Cooking progress ---------- */
 .bar {
     height: 8px;
     border-radius: 999px;
-    background: #e6e4f2;
+    background: #e3ebe6;
     overflow: hidden;
 }
 .bar-fill {
@@ -689,8 +689,8 @@ input[type="text"]:focus, input[type="password"]:focus {
 @media (prefers-reduced-motion: reduce) {
     .bar-fill { transition: none; }
 }
-.tag-ask { background: #fde4dc; color: #8a2412; }
-.requests-note { background: #fff4dc; border-color: #f3cf8a; color: #6b4200; font-weight: 600; }
+.tag-ask { background: #fbe2e5; color: #8e0f24; }
+.requests-note { background: #fdf3dc; border-color: #f3cf8a; color: #6b4200; font-weight: 600; }
 #mine-request-btn, #mine-allow-btn { display: block; }
 
 /* ---------- Details modal ---------- */
@@ -703,7 +703,7 @@ input[type="text"]:focus, input[type="password"]:focus {
     align-items: center;
     gap: 0.9rem;
     padding: 0.75rem 0;
-    border-bottom: 1px solid #efeef6;
+    border-bottom: 1px solid #ebf1ed;
 }
 .detail-list li:last-child { border-bottom: none; }
 .detail-thumb { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); }
@@ -725,7 +725,7 @@ input[type="text"]:focus, input[type="password"]:focus {
     flex-shrink: 0;
 }
 .tag-done { background: #e3f2e9; color: #1e5a37; }
-.tag-wait { background: #efeef6; color: var(--muted); }
+.tag-wait { background: #ebf1ed; color: var(--muted); }
 
 /* ---------- Final badge ---------- */
 .plate-wrap { position: relative; max-width: 210px; margin: 0 auto 1rem; }
@@ -744,7 +744,7 @@ input[type="text"]:focus, input[type="password"]:focus {
     vertical-align: middle;
 }
 .final-badge::before { content: '✓'; }
-.final-badge.pending { background: #fff4dc; color: #6b4200; box-shadow: inset 0 0 0 1px #f3cf8a; }
+.final-badge.pending { background: #fdf3dc; color: #6b4200; box-shadow: inset 0 0 0 1px #f3cf8a; }
 .final-badge.pending::before { content: '✎'; }
 .plate-wrap .final-badge {
     position: absolute;
@@ -834,17 +834,17 @@ input[type="text"]:focus, input[type="password"]:focus {
         gap: 0.4rem;
         margin-top: 0.4rem;
         padding-top: 0.6rem !important;
-        border-top: 1px solid #efeef6 !important;
+        border-top: 1px solid #ebf1ed !important;
     }
     .link-btn {
         margin: 0;
         padding: 0.4rem 0.75rem;
         border-radius: 999px;
-        background: #efeef6;
+        background: #ebf1ed;
         text-decoration: none;
         font-size: 0.85rem;
     }
-    .link-btn.danger { background: #fde4dc; }
+    .link-btn.danger { background: #fbe2e5; }
     .empty-state.small { background: var(--surface); border-radius: var(--radius); }
 
     /* Pop-ups slide up from the bottom like a sheet */
@@ -868,4 +868,162 @@ input[type="text"]:focus, input[type="password"]:focus {
     body:not([data-view="menu"]) .hero-count { display: none; }
     body:not([data-view="menu"]) .main-title { font-size: 2rem; }
     body:not([data-view="menu"]) .hero { padding-bottom: 2.25rem; }
+}
+
+/* =========================================================
+   Christmas theme: pine, holly red and gold, string lights,
+   gentle snow, candy-cane progress bars.
+   ========================================================= */
+.toran { display: none; }
+
+/* String of fairy lights across the top */
+.lights {
+    position: relative;
+    height: 34px;
+    background:
+        linear-gradient(#0a2e22, #0a2e22) 0 7px / 100% 2px no-repeat,
+        #0b3326;
+    overflow: hidden;
+}
+.lights::before,
+.lights::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-repeat: repeat-x;
+    animation: twinkle 1.8s ease-in-out infinite alternate;
+}
+/* bulbs: small dark cap + glowing teardrop, four colours alternating */
+.lights::before {
+    background-image:
+        radial-gradient(ellipse 5px 8px at 50% 19px, #ff4d5e 0 90%, transparent 100%),
+        radial-gradient(ellipse 5px 8px at 50% 19px, #ffd35c 0 90%, transparent 100%);
+    background-size: 112px 34px, 112px 34px;
+    background-position: 14px 0, 70px 0;
+    filter: drop-shadow(0 0 4px rgba(255, 220, 140, 0.8));
+}
+.lights::after {
+    background-image:
+        radial-gradient(ellipse 5px 8px at 50% 19px, #5fe08a 0 90%, transparent 100%),
+        radial-gradient(ellipse 5px 8px at 50% 19px, #7cc4ff 0 90%, transparent 100%);
+    background-size: 112px 34px, 112px 34px;
+    background-position: 42px 0, 98px 0;
+    filter: drop-shadow(0 0 4px rgba(170, 230, 255, 0.8));
+    animation-delay: -0.9s;
+}
+@keyframes twinkle {
+    from { opacity: 0.45; }
+    to { opacity: 1; }
+}
+
+.navbar { background: var(--ink); }
+
+/* Hero: deep pine night with soft falling snow */
+.hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+}
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: -200px 0 0 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(2px 2px at 20px 30px, rgba(255, 255, 255, 0.9), transparent),
+        radial-gradient(1.5px 1.5px at 90px 120px, rgba(255, 255, 255, 0.7), transparent),
+        radial-gradient(2.5px 2.5px at 160px 60px, rgba(255, 255, 255, 0.8), transparent),
+        radial-gradient(1.5px 1.5px at 60px 170px, rgba(255, 255, 255, 0.6), transparent),
+        radial-gradient(2px 2px at 140px 190px, rgba(255, 255, 255, 0.75), transparent);
+    background-size: 200px 200px;
+    animation: snowfall 14s linear infinite;
+}
+@keyframes snowfall {
+    from { transform: translateY(0); }
+    to { transform: translateY(200px); }
+}
+.hero-inner { position: relative; z-index: 1; }
+
+.topper {
+    width: 34px;
+    height: 34px;
+    fill: var(--marigold);
+    filter: drop-shadow(0 0 10px rgba(233, 185, 73, 0.6));
+    margin-bottom: 0.6rem;
+    display: block;
+}
+
+.main-title {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    color: #fff;
+    font-variation-settings: 'SOFT' 100;
+}
+.section-header h2 { letter-spacing: -0.015em; font-weight: 700; }
+.food-name { letter-spacing: 0; font-weight: 600; }
+.count-big, .unit-num, .tally-num { font-family: var(--body); font-weight: 800; }
+.unit-num { letter-spacing: -0.01em; }
+.unit { background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+
+/* Buttons: holly red for the main action */
+.save-btn { background: var(--chili); }
+.save-btn:hover { background: #8f0e24; }
+.secondary-btn { background: #e6eee9; color: var(--ink); }
+.secondary-btn:hover { background: #d6e2db; }
+.nav-btn:hover { background: #fdf3dc; }
+
+/* Candy-cane progress bars; green when ready */
+.bar-fill {
+    background: repeating-linear-gradient(-45deg, var(--chili) 0 7px, #fff 7px 12px);
+    box-shadow: inset 0 0 0 1px rgba(179, 18, 46, 0.35);
+}
+.bar.is-ready .bar-fill,
+.is-ready .bar-fill { background: var(--leaf); box-shadow: none; }
+.stage-text, .progress-head span { color: var(--chili); }
+.dish-progress.is-ready .stage-text { color: var(--leaf); }
+.stage.current { background: var(--chili); border-color: var(--chili); }
+.stage.done { background: #fbe9ec; border-color: #efb7c1; color: #7d0c1f; }
+
+/* Plates sit on a red ribbon rim */
+.plate {
+    box-shadow:
+        inset 0 0 0 1px var(--line),
+        inset 0 0 0 5px #fff,
+        inset 0 0 0 7px rgba(179, 18, 46, 0.85),
+        0 18px 30px -18px rgba(10, 46, 34, 0.55);
+}
+
+/* Pop-ups: one look, white with a red-and-gold ribbon on top */
+.modal { background: rgba(10, 46, 34, 0.6); }
+.modal-content { border-top: 6px solid var(--chili); }
+.modal-header {
+    background: #fff;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+}
+.modal-header h2 { color: var(--ink); font-weight: 700; }
+.close-btn {
+    color: var(--ink);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-size: 1.5rem;
+}
+.close-btn:hover { background: #ebf1ed; }
+
+.credential-card { border-color: var(--chili); }
+.warning { border-left-color: var(--chili); background: #fbe9ec; color: #7d0c1f; }
+.requests-note { background: #fbe9ec; border-color: #efb7c1; color: #7d0c1f; }
+
+.footer p::before { content: '🎄 '; }
+
+@media (prefers-reduced-motion: reduce) {
+    .lights::before, .lights::after, .hero::before { animation: none; }
+}
+@media (max-width: 720px) {
+    body[data-auth="none"] .nav-item { display: none; }
 }
