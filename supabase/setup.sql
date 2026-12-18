@@ -26,3 +26,6 @@ create table public.dishes (
 -- Lock the tables to the public anon key. The API uses the service role key, which bypasses RLS.
 alter table public.members enable row level security;
 alter table public.dishes enable row level security;
+
+-- Tell the Supabase API to pick up the new tables right away.
+notify pgrst, 'reload schema';

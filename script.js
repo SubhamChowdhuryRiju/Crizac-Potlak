@@ -45,7 +45,7 @@ const navs = { menu: $('nav-menu'), mine: $('nav-mine'), admin: $('nav-admin') }
 function show(view) {
     Object.entries(views).forEach(([key, el]) => { el.hidden = key !== view; });
     Object.entries(navs).forEach(([key, el]) => el.classList.toggle('active', key === view));
-    if (view === 'menu') loadMenu();
+    if (view === 'menu' || view === 'mine') loadMenu();
     if (view === 'mine') loadMyDish();
     if (view === 'admin') loadPeople();
 }
@@ -121,16 +121,12 @@ async function loadMenu() {
         const data = await api('menu');
         const grid = $('menu-grid');
         grid.innerHTML = data.items.map((item) => `
-            <div class="card">
-                <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.food_name)}" class="card-image">
-                <div class="card-body">
-                    <div class="card-header">
-                        <div class="food-name">${escapeHtml(item.food_name)}</div>
-                        <div class="participant-name">${escapeHtml(item.name)}</div>
-                    </div>
-                    <div class="qty-line">Quantity: <strong>${escapeHtml(item.quantity)}</strong></div>
-                </div>
-            </div>
+            <article class="dish">
+                <div class="plate"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.food_name)}" loading="lazy"></div>
+                <h3 class="food-name">${escapeHtml(item.food_name)}</h3>
+                <p class="dish-meta">${escapeHtml(item.quantity)}</p>
+                <p class="participant-name">from ${escapeHtml(item.name)}</p>
+            </article>
         `).join('');
         $('menu-empty').hidden = data.items.length > 0;
         $('stat-dishes').textContent = data.items.length;
@@ -172,7 +168,7 @@ function renderMyDish() {
         $('mine-current-img').src = myDish.image;
         $('mine-current-food').textContent = myDish.food_name;
         $('mine-current-qty').textContent = myDish.quantity;
-        $('mine-current-status').textContent = locked ? '🔒 Final' : '✏️ You can change this one time';
+        $('mine-current-status').textContent = locked ? 'Final' : 'You can change this one time';
         $('mine-current-status').className = `lock-pill ${locked ? 'locked' : 'open'}`;
     }
 
@@ -183,7 +179,7 @@ function renderMyDish() {
         $('dish-photo-hint').textContent = 'Required.';
     } else if (editing) {
         $('mine-help').textContent = 'This is your one change.';
-        $('mine-form-warning').textContent = '⚠️ This is your only change. After you save, your dish is locked for good.';
+        $('mine-form-warning').textContent = 'This is your only change. After you save, your dish is locked for good.';
         $('mine-save').textContent = 'Save and lock';
         $('dish-photo-hint').textContent = 'Leave empty to keep your current photo.';
     } else {
@@ -208,6 +204,7 @@ function resetPhoto() {
     pendingImage = null;
     $('dish-photo').value = '';
     $('dish-preview').hidden = true;
+    document.querySelector('.file-drop-text').textContent = 'Choose a photo';
 }
 
 // Shrink the photo in the browser so it stays small to store and quick to load.
@@ -242,6 +239,7 @@ $('dish-photo').addEventListener('change', async (e) => {
         pendingImage = await resizeImage(file);
         $('dish-preview').src = pendingImage;
         $('dish-preview').hidden = false;
+        document.querySelector('.file-drop-text').textContent = 'Choose a different photo';
         $('mine-error').textContent = '';
     } catch (err) {
         resetPhoto();
@@ -271,10 +269,35 @@ $('mine-form').addEventListener('submit', async (e) => {
         editing = false;
         resetPhoto();
         renderMyDish();
+        loadMenu();
         toast(myDish.locked ? 'Saved. Your dish is now locked.' : 'Saved! You can change it once if needed.');
     } catch (err) {
         $('mine-error').textContent = err.message;
         if (/locked/i.test(err.message)) loadMyDish();
+    } finally {
+        button.disabled = false;
+    }
+});
+
+// ---------- Member: change password ----------
+$('password-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const current = $('pw-current').value;
+    const next = $('pw-new').value;
+    $('pw-error').textContent = '';
+    if (next !== $('pw-confirm').value) {
+        $('pw-error').textContent = "The two new passwords don't match.";
+        return;
+    }
+    const button = $('pw-save');
+    button.disabled = true;
+    try {
+        await api('password', { method: 'POST', body: { current_password: current, new_password: next } });
+        $('password-form').reset();
+        $('password-panel').open = false;
+        toast('Password changed. Use the new one next time you log in.');
+    } catch (err) {
+        $('pw-error').textContent = err.message;
     } finally {
         button.disabled = false;
     }
@@ -287,7 +310,7 @@ async function loadPeople() {
         const body = $('people-body');
         body.innerHTML = data.members.map((m) => {
             const dish = m.dish
-                ? `${escapeHtml(m.dish.food_name)} <span class="muted">(${escapeHtml(m.dish.quantity)})</span> ${m.dish.locked ? '🔒' : ''}`
+                ? `${escapeHtml(m.dish.food_name)} <span class="muted">(${escapeHtml(m.dish.quantity)})</span> ${m.dish.locked ? '<span class="tag">final</span>' : ''}`
                 : '<span class="muted">Not added yet</span>';
             return `
                 <tr>
@@ -365,8 +388,21 @@ $('people-body').addEventListener('click', async (e) => {
     }
 });
 
+// ---------- Countdown ----------
+function renderCountdown() {
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((Date.UTC(2026, 11, 21) - today) / 86400000);
+    const el = $('countdown');
+    if (days > 1) el.innerHTML = `<span class="count-num">${days}</span><span class="count-label">days to go</span>`;
+    else if (days === 1) el.innerHTML = '<span class="count-num">1</span><span class="count-label">day to go</span>';
+    else if (days === 0) el.innerHTML = '<span class="count-num">Today</span><span class="count-label">see you at lunch</span>';
+    else el.innerHTML = '<span class="count-num">Thank you</span><span class="count-label">for a lovely potluck</span>';
+}
+
 // ---------- Start ----------
 async function init() {
+    renderCountdown();
     renderAuth();
     if (localStorage.getItem(TOKEN_KEY)) {
         try {
