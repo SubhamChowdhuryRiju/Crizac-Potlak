@@ -71,7 +71,7 @@
             </div>
 
             <div class="panel note-final" id="mine-locked-note" hidden>
-                <strong>Your dish is final.</strong> You've used your one change.
+                <strong>Your dish is locked.</strong>
             </div>
 
             <div class="panel" id="mine-current" hidden>
@@ -81,7 +81,9 @@
                         <div class="food-name" id="mine-current-food"></div>
                         <div class="qty-line">Quantity: <span id="mine-current-qty"></span></div>
                         <div class="lock-pill" id="mine-current-status"></div>
-                        <button class="save-btn secondary-btn" id="mine-edit-btn">Use my one change</button>
+                        <button class="save-btn secondary-btn" id="mine-edit-btn">Change my dish</button>
+                        <button class="save-btn secondary-btn" id="mine-request-btn" hidden>Ask to change my dish</button>
+                        <button class="save-btn" id="mine-allow-btn" hidden>Let them change it</button>
                     </div>
                 </div>
                 <div class="progress-block">
@@ -161,6 +163,7 @@
                 <button type="submit" class="save-btn" id="add-btn">Add person</button>
             </form>
             <div class="form-error" id="admin-error" role="alert"></div>
+            <div class="panel requests-note" id="requests-note" hidden></div>
 
             <div class="panel credential-card" id="credential-card" hidden>
                 <div class="credential-title" id="credential-title"></div>
