@@ -878,7 +878,7 @@ input[type="text"]:focus, input[type="password"]:focus {
     body:not([data-view="menu"]) .hero .subtitle,
     body:not([data-view="menu"]) .hero-count { display: none; }
     body:not([data-view="menu"]) .main-title { font-size: 2rem; }
-    body:not([data-view="menu"]) .hero { padding-bottom: 5.5rem; }
+    body:not([data-view="menu"]) .hero { padding-bottom: 7.25rem; }
 }
 
 /* =========================================================
@@ -1033,7 +1033,7 @@ input[type="text"]:focus, input[type="password"]:focus {
 .footer p::before { content: '🎄 '; }
 
 /* Santa's sleigh crossing the sky, and a snowy row of trees with Santa on the hem */
-.hero { padding-bottom: 7rem; }
+.hero { padding-bottom: 9.5rem; }
 .sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .sleigh {
     position: absolute;
@@ -1072,7 +1072,155 @@ input[type="text"]:focus, input[type="password"]:focus {
 }
 @media (max-width: 720px) {
     body[data-auth="none"] .nav-item { display: none; }
-    .hero { padding-bottom: 5.5rem; }
+    .hero { padding-bottom: 7.25rem; }
     .treeline { height: 93px; }
     .sleigh { width: 120px; top: 6px; }
+}
+
+/* Drifting snowflakes */
+.flakes span {
+    position: absolute;
+    top: -30px;
+    left: var(--x);
+    font-size: var(--s);
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.85);
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+    animation: flake var(--d) linear infinite;
+}
+@keyframes flake {
+    0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 1; }
+    25%  { transform: translate(18px, 25vh) rotate(90deg); }
+    50%  { transform: translate(-12px, 50vh) rotate(180deg); }
+    75%  { transform: translate(16px, 75vh) rotate(270deg); }
+    90%  { opacity: 0.9; }
+    100% { transform: translate(0, 100vh) rotate(360deg); opacity: 0; }
+}
+
+/* Glass baubles swinging from the top of the header */
+.baubles { position: absolute; top: 0; right: 4%; display: flex; gap: 26px; }
+.bauble {
+    position: relative;
+    width: 2px;
+    height: var(--len);
+    background: rgba(233, 185, 73, 0.7);
+    transform-origin: top center;
+    animation: swing var(--t) ease-in-out infinite alternate;
+}
+.bauble::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 8px;
+    height: 6px;
+    margin-left: -4px;
+    background: #c9a03c;
+    border-radius: 2px 2px 0 0;
+}
+.bauble::after {
+    content: '';
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    margin-left: -14px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85) 0 3px, rgba(255, 255, 255, 0) 9px),
+        radial-gradient(circle at 50% 55%, var(--c) 55%, color-mix(in srgb, var(--c) 60%, #000) 100%);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--c) 55%, transparent);
+}
+@keyframes swing {
+    from { transform: rotate(7deg); }
+    to { transform: rotate(-7deg); }
+}
+@media (max-width: 720px) {
+    .baubles { right: 9%; gap: 14px; }
+    .bauble::after { width: 22px; height: 22px; margin-left: -11px; }
+    .flakes span:nth-child(n+11) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .flakes { display: none; }
+    .bauble { animation: none; }
+}
+
+/* The sleigh as a gold silhouette against the night sky */
+.sleigh path:not([fill="none"]), .sleigh circle, .sleigh rect { fill: #f1cf74; }
+.sleigh [stroke] { stroke: #f1cf74; }
+.sleigh { filter: drop-shadow(0 0 8px rgba(241, 207, 116, 0.55)); }
+
+/* Santa himself, framed in a gold and holly-red ring, bobbing among the trees */
+.santa-photo {
+    position: absolute;
+    right: 7%;
+    bottom: 30px;
+    z-index: 2;
+    margin: 0;
+    width: 118px;
+    height: 118px;
+    animation: bob 3.2s ease-in-out infinite;
+    pointer-events: none;
+}
+.santa-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid var(--marigold);
+    box-shadow: 0 0 0 4px var(--chili), 0 0 26px rgba(233, 185, 73, 0.55), 0 14px 22px -10px rgba(0, 0, 0, 0.6);
+}
+.santa-photo::after {
+    /* holly sprig on the frame */
+    content: '';
+    position: absolute;
+    left: -6px;
+    bottom: 2px;
+    width: 34px;
+    height: 22px;
+    background:
+        radial-gradient(circle at 70% 40%, #d61f3a 0 4px, transparent 4.5px),
+        radial-gradient(circle at 84% 62%, #d61f3a 0 4px, transparent 4.5px),
+        radial-gradient(ellipse 13px 7px at 30% 50%, #23784a 98%, transparent 100%);
+    transform: rotate(-20deg);
+}
+.ho {
+    position: absolute;
+    right: 92%;
+    top: -6px;
+    white-space: nowrap;
+    padding: 0.35rem 0.7rem;
+    border-radius: 14px 14px 2px 14px;
+    background: #fff;
+    color: var(--chili);
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+    transform-origin: bottom right;
+    animation: ho 6s ease-in-out infinite;
+}
+@keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-6px) rotate(2deg); }
+}
+@keyframes ho {
+    0%, 8% { opacity: 0; transform: scale(0.4); }
+    14%, 52% { opacity: 1; transform: scale(1); }
+    60%, 100% { opacity: 0; transform: scale(0.4); }
+}
+.footer .credit { font-size: 0.75rem; margin-top: 0.35rem; }
+.footer .credit::before { content: none; }
+.footer .credit a { color: inherit; }
+@media (max-width: 720px) {
+    .santa-photo { width: 78px; height: 78px; right: 5%; bottom: 22px; }
+    .santa-photo img { border-width: 3px; box-shadow: 0 0 0 3px var(--chili), 0 0 18px rgba(233, 185, 73, 0.5); }
+    .ho { font-size: 0.8rem; top: -10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .santa-photo { animation: none; }
+    .ho { animation: none; opacity: 1; }
 }
