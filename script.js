@@ -139,6 +139,12 @@ function progressBar(value) {
         </div>`;
 }
 
+function finalBadge(item) {
+    return item.final
+        ? '<span class="final-badge" title="Confirmed. This dish is locked.">Final</span>'
+        : '<span class="final-badge pending" title="This dish may still change.">May change</span>';
+}
+
 // ---------- Public menu ----------
 async function loadMenu() {
     try {
@@ -147,7 +153,10 @@ async function loadMenu() {
         const grid = $('menu-grid');
         grid.innerHTML = data.items.map((item) => `
             <article class="dish">
-                <div class="plate"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.food_name)}" loading="lazy"></div>
+                <div class="plate-wrap">
+                    <div class="plate"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.food_name)}" loading="lazy"></div>
+                    ${finalBadge(item)}
+                </div>
                 <h3 class="food-name">${escapeHtml(item.food_name)}</h3>
                 <p class="dish-meta">${escapeHtml(item.quantity)}</p>
                 ${progressBar(item.progress)}
@@ -601,13 +610,15 @@ const detailsModal = $('details-modal');
 function openDetails(kind) {
     const body = $('details-body');
     if (kind === 'dishes') {
+        const finals = menuData.items.filter((i) => i.final).length;
         $('details-heading').textContent = `Dishes (${menuData.items.length})`;
         body.innerHTML = menuData.items.length
-            ? `<ul class="detail-list">${menuData.items.map((item) => `
+            ? `<p class="muted detail-summary">${finals} of ${menuData.items.length} confirmed as final.</p>
+               <ul class="detail-list">${menuData.items.map((item) => `
                 <li>
                     <img src="${escapeHtml(item.image)}" alt="" class="detail-thumb">
                     <div class="detail-main">
-                        <strong>${escapeHtml(item.food_name)}</strong>
+                        <strong>${escapeHtml(item.food_name)} ${finalBadge(item)}</strong>
                         <span class="muted">${escapeHtml(item.quantity)} · from ${escapeHtml(item.name)}</span>
                         ${progressBar(item.progress)}
                     </div>
