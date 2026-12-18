@@ -17,6 +17,8 @@ module.exports = handler({
         locked: d.edit_count >= 1,
         progress: d.progress || 0,
       }));
-    return { items, member_count: names.size };
+    const withDish = new Set((dishes || []).map((d) => d.member_id));
+    const people = (members || []).map((m) => ({ name: m.name, has_dish: withDish.has(m.id) }));
+    return { items, member_count: names.size, people };
   },
 });
