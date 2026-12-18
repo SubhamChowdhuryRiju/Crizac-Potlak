@@ -4,7 +4,7 @@ const { db, handler } = require('./_lib');
 module.exports = handler({
   GET: async () => {
     const members = await db('GET', 'members?select=id,name&order=created_at.asc');
-    const dishes = await db('GET', 'dishes?select=member_id,food_name,quantity,image,edit_count,created_at');
+    const dishes = await db('GET', 'dishes?select=*');
     const names = new Map((members || []).map((m) => [m.id, m.name]));
     const items = (dishes || [])
       .filter((d) => names.has(d.member_id))
@@ -15,6 +15,7 @@ module.exports = handler({
         quantity: d.quantity,
         image: d.image,
         locked: d.edit_count >= 1,
+        progress: d.progress || 0,
       }));
     return { items, member_count: names.size };
   },

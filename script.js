@@ -46,19 +46,22 @@ function show(view) {
     Object.entries(views).forEach(([key, el]) => { el.hidden = key !== view; });
     Object.entries(navs).forEach(([key, el]) => el.classList.toggle('active', key === view));
     if (view === 'menu' || view === 'mine') loadMenu();
-    if (view === 'mine') loadMyDish();
+    if (view === 'mine') {
+        ['mine-current', 'mine-form', 'mine-locked-note'].forEach((id) => { $(id).hidden = true; });
+        loadMyDish();
+    }
     if (view === 'admin') loadPeople();
 }
 
 navs.menu.addEventListener('click', () => show('menu'));
-navs.mine.addEventListener('click', () => show('mine'));
+navs.mine.addEventListener('click', () => { dishTarget = null; show('mine'); });
 navs.admin.addEventListener('click', () => show('admin'));
 
 function renderAuth() {
     const loggedIn = !!session;
     $('nav-login').hidden = loggedIn;
     $('nav-logout').hidden = !loggedIn;
-    navs.mine.hidden = !(session && session.role === 'member');
+    navs.mine.hidden = !session;
     navs.admin.hidden = !(session && session.role === 'admin');
     $('signed-in-box').hidden = !loggedIn;
     $('signed-in-name').textContent = loggedIn ? (session.role === 'admin' ? `${session.name} (admin)` : session.name) : '';
@@ -68,6 +71,7 @@ function logout() {
     localStorage.removeItem(TOKEN_KEY);
     session = null;
     myDish = null;
+    dishTarget = null;
     renderAuth();
     show('menu');
 }
@@ -115,6 +119,26 @@ $('login-form').addEventListener('submit', async (e) => {
     }
 });
 
+// ---------- Cooking progress ----------
+const STAGES = [
+    { value: 0, label: 'Not started' },
+    { value: 25, label: 'Shopping done' },
+    { value: 50, label: 'Preparing' },
+    { value: 75, label: 'Cooking' },
+    { value: 100, label: 'Ready' },
+];
+const stageLabel = (value) => (STAGES.find((s) => s.value === value) || STAGES[0]).label;
+
+function progressBar(value) {
+    return `
+        <div class="dish-progress${value === 100 ? ' is-ready' : ''}">
+            <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" aria-label="Cooking progress">
+                <div class="bar-fill" style="width:${value}%"></div>
+            </div>
+            <span class="stage-text">${stageLabel(value)}</span>
+        </div>`;
+}
+
 // ---------- Public menu ----------
 async function loadMenu() {
     try {
@@ -125,6 +149,7 @@ async function loadMenu() {
                 <div class="plate"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.food_name)}" loading="lazy"></div>
                 <h3 class="food-name">${escapeHtml(item.food_name)}</h3>
                 <p class="dish-meta">${escapeHtml(item.quantity)}</p>
+                ${progressBar(item.progress)}
                 <p class="participant-name">from ${escapeHtml(item.name)}</p>
             </article>
         `).join('');
@@ -138,25 +163,48 @@ async function loadMenu() {
     }
 }
 
-// ---------- Member: my dish ----------
+// ---------- My dish (members, and the organiser) ----------
 let pendingImage = null;
+let dishTarget = null;   // admin only: id of the person whose dish is open, null for their own
+let dishMember = null;   // { id, name, self }
+
+const isAdmin = () => !!(session && session.role === 'admin');
 
 async function loadMyDish() {
     try {
-        const data = await api('dish');
+        const query = dishTarget ? `?member_id=${encodeURIComponent(dishTarget)}` : '';
+        const data = await api(`dish${query}`);
         myDish = data.dish;
+        dishMember = data.member;
         editing = false;
+        if (!myDish) {
+            $('dish-food').value = '';
+            $('dish-qty').value = '';
+            resetPhoto();
+        }
+        $('dish-name').value = dishMember ? dishMember.name : '';
         renderMyDish();
     } catch (err) {
         toast(err.message);
     }
 }
 
+function openDishFor(memberId) {
+    dishTarget = memberId;
+    show('mine');
+}
+
 function renderMyDish() {
+    const admin = isAdmin();
+    const own = !dishMember || dishMember.self;
     const hasDish = !!myDish;
     const locked = hasDish && myDish.locked;
     const showForm = !hasDish || editing;
 
+    $('mine-title').textContent = own ? 'My dish' : `${dishMember.name}'s dish`;
+    $('mine-back').hidden = own;
+    $('password-panel').hidden = admin;
+    $('name-group').hidden = !(admin && own && showForm);
     $('mine-locked-note').hidden = !locked;
     $('mine-current').hidden = !hasDish || editing;
     $('mine-form').hidden = !showForm;
@@ -168,30 +216,82 @@ function renderMyDish() {
         $('mine-current-img').src = myDish.image;
         $('mine-current-food').textContent = myDish.food_name;
         $('mine-current-qty').textContent = myDish.quantity;
-        $('mine-current-status').textContent = locked ? 'Final' : 'You can change this one time';
-        $('mine-current-status').className = `lock-pill ${locked ? 'locked' : 'open'}`;
+        let status;
+        if (admin) status = own ? 'You can change this any time' : (myDish.used_change ? 'They used their change' : 'They can still change it once');
+        else status = locked ? 'Final' : 'You can change this one time';
+        $('mine-current-status').textContent = status;
+        $('mine-current-status').className = `lock-pill ${locked || (admin && myDish.used_change && !own) ? 'locked' : 'open'}`;
+        $('mine-edit-btn').textContent = admin ? 'Edit dish' : 'Use my one change';
+        renderProgress(myDish.progress || 0);
     }
 
-    if (!hasDish) {
+    const warning = $('mine-form-warning');
+    if (admin) {
+        warning.hidden = own;
+        warning.textContent = `You're editing ${dishMember ? dishMember.name : 'this person'}'s dish as the organiser. This doesn't use up their one change.`;
+        $('mine-help').textContent = own
+            ? "What you're bringing. As the organiser you can change it any time."
+            : 'As the organiser you can change this dish any time.';
+        $('mine-save').textContent = 'Save dish';
+    } else if (!hasDish) {
+        warning.hidden = false;
+        warning.textContent = 'You can change your dish one time after saving. After that it is fixed.';
         $('mine-help').textContent = "Tell everyone what you're bringing. After saving, you can change it only once.";
-        $('mine-form-warning').textContent = 'You can change your dish one time after saving. After that it is fixed.';
         $('mine-save').textContent = 'Save my dish';
-        $('dish-photo-hint').textContent = 'Required.';
     } else if (editing) {
+        warning.hidden = false;
+        warning.textContent = 'This is your only change. After you save, your dish is locked for good.';
         $('mine-help').textContent = 'This is your one change.';
-        $('mine-form-warning').textContent = 'This is your only change. After you save, your dish is locked for good.';
         $('mine-save').textContent = 'Save and lock';
-        $('dish-photo-hint').textContent = 'Leave empty to keep your current photo.';
     } else {
         $('mine-help').textContent = locked ? 'Thanks! Your dish is final.' : 'Your dish is saved.';
     }
+    $('dish-photo-hint').textContent = hasDish && editing ? 'Tap the photo to replace it.' : '';
 }
+
+function renderProgress(value) {
+    $('progress-label').textContent = stageLabel(value);
+    $('progress-fill').style.width = `${value}%`;
+    $('progress-fill').parentElement.classList.toggle('is-ready', value === 100);
+    $('stage-picker').innerHTML = STAGES.map((s) => `
+        <button type="button" class="stage${s.value === value ? ' current' : ''}${s.value < value ? ' done' : ''}"
+            data-progress="${s.value}" aria-pressed="${s.value === value}">${s.label}</button>`).join('');
+}
+
+$('stage-picker').addEventListener('click', async (e) => {
+    const button = e.target.closest('[data-progress]');
+    if (!button || !myDish) return;
+    const value = Number(button.dataset.progress);
+    const previous = myDish.progress || 0;
+    if (value === previous) return;
+    myDish.progress = value;
+    renderProgress(value);
+    try {
+        await api('progress', { method: 'POST', body: { progress: value, member_id: dishTarget || undefined } });
+        toast(`Progress updated: ${stageLabel(value)}`);
+        loadMenu();
+    } catch (err) {
+        myDish.progress = previous;
+        renderProgress(previous);
+        toast(err.message);
+    }
+});
+
+$('mine-back').addEventListener('click', () => {
+    dishTarget = null;
+    show('admin');
+});
 
 $('mine-edit-btn').addEventListener('click', () => {
     editing = true;
     $('dish-food').value = myDish.food_name;
     $('dish-qty').value = myDish.quantity;
+    $('dish-name').value = dishMember ? dishMember.name : '';
     resetPhoto();
+    // Show the current photo so every field is visibly filled in.
+    $('dish-preview').src = myDish.image;
+    $('dish-preview').hidden = false;
+    document.querySelector('.file-drop-text').textContent = 'Choose a different photo';
     renderMyDish();
 });
 
@@ -251,11 +351,20 @@ $('mine-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const food = $('dish-food').value.trim();
     const quantity = $('dish-qty').value.trim();
+    const ownAdmin = isAdmin() && (!dishMember || dishMember.self);
+    if (ownAdmin && !$('dish-name').value.trim()) {
+        $('mine-error').textContent = 'Enter your name.';
+        return;
+    }
+    if (!food || !quantity) {
+        $('mine-error').textContent = 'Fill in the food name and quantity.';
+        return;
+    }
     if (!myDish && !pendingImage) {
         $('mine-error').textContent = 'Add a photo of the food.';
         return;
     }
-    if (editing && !confirm('This is your only change. After saving, your dish is locked. Continue?')) return;
+    if (editing && !isAdmin() && !confirm('This is your only change. After saving, your dish is locked. Continue?')) return;
 
     const button = $('mine-save');
     button.disabled = true;
@@ -263,14 +372,23 @@ $('mine-form').addEventListener('submit', async (e) => {
     try {
         const data = await api('dish', {
             method: 'POST',
-            body: { food_name: food, quantity, image: pendingImage || undefined },
+            body: {
+                food_name: food,
+                quantity,
+                image: pendingImage || undefined,
+                member_id: dishTarget || undefined,
+                display_name: ownAdmin ? $('dish-name').value.trim() : undefined,
+            },
         });
         myDish = data.dish;
         editing = false;
         resetPhoto();
         renderMyDish();
         loadMenu();
-        toast(myDish.locked ? 'Saved. Your dish is now locked.' : 'Saved! You can change it once if needed.');
+        if (ownAdmin && dishMember) dishMember.name = $('dish-name').value.trim();
+        renderMyDish();
+        if (isAdmin()) toast('Dish saved.');
+        else toast(myDish.locked ? 'Saved. Your dish is now locked.' : 'Saved! You can change it once if needed.');
     } catch (err) {
         $('mine-error').textContent = err.message;
         if (/locked/i.test(err.message)) loadMyDish();
@@ -310,16 +428,17 @@ async function loadPeople() {
         const body = $('people-body');
         body.innerHTML = data.members.map((m) => {
             const dish = m.dish
-                ? `${escapeHtml(m.dish.food_name)} <span class="muted">(${escapeHtml(m.dish.quantity)})</span> ${m.dish.locked ? '<span class="tag">final</span>' : ''}`
+                ? `${escapeHtml(m.dish.food_name)} <span class="muted">(${escapeHtml(m.dish.quantity)})</span> ${m.dish.locked && !m.is_admin ? '<span class="tag">final</span>' : ''}<div class="table-stage">${stageLabel(m.dish.progress)}</div>`
                 : '<span class="muted">Not added yet</span>';
             return `
                 <tr>
-                    <td>${escapeHtml(m.name)}</td>
+                    <td>${escapeHtml(m.name)}${m.is_admin ? ' <span class="tag tag-you">you</span>' : ''}</td>
                     <td><code>${escapeHtml(m.username)}</code></td>
                     <td>${dish}</td>
                     <td class="row-actions">
-                        <button class="link-btn" data-reset="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Reset password</button>
-                        <button class="link-btn danger" data-remove="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Remove</button>
+                        <button class="link-btn" data-edit="${escapeHtml(m.id)}" data-self="${m.is_admin ? '1' : ''}">${m.dish ? 'Edit dish' : 'Add dish'}</button>
+                        ${m.is_admin ? '' : `<button class="link-btn" data-reset="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Reset password</button>
+                        <button class="link-btn danger" data-remove="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Remove</button>`}
                     </td>
                 </tr>`;
         }).join('');
@@ -369,6 +488,10 @@ $('add-form').addEventListener('submit', async (e) => {
 });
 
 $('people-body').addEventListener('click', async (e) => {
+    if (e.target.dataset.edit) {
+        openDishFor(e.target.dataset.self ? null : e.target.dataset.edit);
+        return;
+    }
     const resetId = e.target.dataset.reset;
     const removeId = e.target.dataset.remove;
     const name = e.target.dataset.name;
