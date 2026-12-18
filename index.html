@@ -31,6 +31,85 @@
     </nav>
 
     <header class="hero">
+        <div class="sky" aria-hidden="true">
+            <svg class="sleigh" viewBox="0 0 220 70">
+                <g class="deer" fill="#8a5a3b">
+                    <path d="M150 38c6-3 14-3 22-1l6-8 3 2-5 7c3 1 5 3 6 6l7 1v4l-8-1-2 3 3 9h-4l-3-8h-12l-3 8h-4l2-9c-6-2-9-6-8-13z"/>
+                    <path d="M180 29l-3-8m3 8l5-6m-5 6l2-9" stroke="#8a5a3b" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <circle cx="192" cy="39" r="2.6" fill="#ff3b4e"/>
+                    <path d="M108 40c6-3 14-3 22-1l6-8 3 2-5 7c3 1 5 3 6 6l7 1v4l-8-1-2 3 3 9h-4l-3-8h-12l-3 8h-4l2-9c-6-2-9-6-8-13z"/>
+                    <path d="M138 31l-3-8m3 8l5-6m-5 6l2-9" stroke="#8a5a3b" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </g>
+                <path d="M70 44l40-2m0 0l42-1" stroke="#e9b949" stroke-width="1.4" fill="none"/>
+                <path d="M14 34h52c6 0 8 4 6 9l-4 10H24c-8 0-12-6-10-19z" fill="#b3122e"/>
+                <path d="M10 60h62c6 0 8-4 8-7" stroke="#e9b949" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <path d="M30 34c0-9 5-15 12-15s11 6 11 15z" fill="#d61f3a"/>
+                <circle cx="44" cy="17" r="6" fill="#f6d2b8"/>
+                <path d="M38 18c1 7 11 7 12 0 1 5-2 9-6 9s-7-4-6-9z" fill="#fff"/>
+                <path d="M37 14c2-8 11-10 16-4l6 2-2 2c-6-2-12-1-20 0z" fill="#d61f3a"/>
+                <circle cx="60" cy="12" r="2.6" fill="#fff"/>
+                <rect x="20" y="24" width="12" height="12" rx="2" fill="#23784a"/>
+                <rect x="25" y="24" width="2.4" height="12" fill="#e9b949"/>
+            </svg>
+        </div>
+        <svg class="treeline" viewBox="0 0 1200 128" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+            <defs>
+                <g id="pine">
+                    <path d="M0-96L22-62H10L30-34H14L36 0H-36l22-34H-30l20-28H-22z"/>
+                    <rect x="-5" y="0" width="10" height="9" fill="#4a2e1d"/>
+                </g>
+                <g id="pine-lit">
+                    <use href="#pine"/>
+                    <circle cx="-9" cy="-48" r="3" fill="#ff4d5e"/>
+                    <circle cx="11" cy="-28" r="3" fill="#ffd35c"/>
+                    <circle cx="-16" cy="-12" r="3" fill="#7cc4ff"/>
+                    <circle cx="6" cy="-66" r="2.6" fill="#5fe08a"/>
+                    <circle cx="18" cy="-8" r="3" fill="#ff4d5e"/>
+                    <path d="M0-108l3 7 7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7-5.5-4.5 7-.5z" fill="#e9b949"/>
+                </g>
+            </defs>
+            <g fill="#0b3326">
+                <use href="#pine" transform="translate(40 100) scale(.7)"/>
+                <use href="#pine" transform="translate(150 100) scale(.55)"/>
+                <use href="#pine" transform="translate(330 100) scale(.6)"/>
+                <use href="#pine" transform="translate(520 100) scale(.5)"/>
+                <use href="#pine" transform="translate(700 100) scale(.65)"/>
+                <use href="#pine" transform="translate(905 100) scale(.55)"/>
+                <use href="#pine" transform="translate(1080 100) scale(.7)"/>
+            </g>
+            <g fill="#17563f">
+                <use href="#pine-lit" transform="translate(95 104) scale(.85)"/>
+                <use href="#pine" transform="translate(250 104) scale(.62)"/>
+                <use href="#pine-lit" transform="translate(430 104) scale(.7)"/>
+                <use href="#pine" transform="translate(610 104) scale(.58)"/>
+                <use href="#pine-lit" transform="translate(800 104) scale(.78)"/>
+                <use href="#pine" transform="translate(1000 104) scale(.6)"/>
+                <use href="#pine-lit" transform="translate(1150 104) scale(.9)"/>
+            </g>
+            <g class="santa" transform="translate(1040 104)">
+                <ellipse cx="0" cy="1" rx="22" ry="3" fill="rgba(0,0,0,.25)"/>
+                <rect x="-11" y="-12" width="9" height="12" rx="3" fill="#1b1b1b"/>
+                <rect x="2" y="-12" width="9" height="12" rx="3" fill="#1b1b1b"/>
+                <path d="M-16-14c0-20 6-30 16-30s16 10 16 30c0 4-3 6-6 6h-20c-3 0-6-2-6-6z" fill="#d61f3a"/>
+                <rect x="-16" y="-24" width="32" height="6" fill="#1b1b1b"/>
+                <rect x="-4" y="-25" width="8" height="8" rx="1.5" fill="none" stroke="#e9b949" stroke-width="2"/>
+                <path d="M-16-36c-6 4-9 10-8 16" stroke="#d61f3a" stroke-width="7" fill="none" stroke-linecap="round"/>
+                <path d="M16-36c7-2 12-8 13-16" stroke="#d61f3a" stroke-width="7" fill="none" stroke-linecap="round"/>
+                <circle cx="-24" cy="-19" r="4" fill="#fff"/>
+                <circle cx="29" cy="-54" r="4" fill="#fff"/>
+                <path d="M0-14v-30" stroke="#fff" stroke-width="3"/>
+                <circle cx="0" cy="-52" r="10" fill="#f6d2b8"/>
+                <path d="M-11-52c0 12 5 20 11 20s11-8 11-20c-3 4-6 5-11 5s-8-1-11-5z" fill="#fff"/>
+                <path d="M-5-47c2-2 8-2 10 0" stroke="#e9e3dc" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <circle cx="-4" cy="-55" r="1.4" fill="#1b1b1b"/>
+                <circle cx="4" cy="-55" r="1.4" fill="#1b1b1b"/>
+                <circle cx="0" cy="-51" r="2" fill="#e88b7f"/>
+                <path d="M-11-60c2-12 18-14 22-4 4 2 8 8 9 14l-4 1c-2-5-5-8-9-9-6-1-12-1-18-2z" fill="#d61f3a"/>
+                <rect x="-12" y="-63" width="24" height="5" rx="2.5" fill="#fff"/>
+                <circle cx="20" cy="-48" r="3.5" fill="#fff"/>
+            </g>
+            <path d="M0 102c120-8 240 6 360 0s260-10 420-2 300 8 420 0V128H0z" fill="#f3f6f4"/>
+        </svg>
         <div class="hero-inner">
             <div class="hero-copy">
                 <svg class="topper" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9l7.1-.6z"/></svg>
