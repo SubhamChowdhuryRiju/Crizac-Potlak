@@ -754,3 +754,118 @@ input[type="text"]:focus, input[type="password"]:focus {
 }
 .plate-wrap .final-badge.pending { box-shadow: inset 0 0 0 1px #f3cf8a, 0 0 0 3px #fff; }
 .detail-main strong .final-badge { margin-left: 0.3rem; font-size: 0.72rem; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 720px) {
+    /* Nav: brand and login/logout on top, page tabs in a full-width row below */
+    .nav-container { flex-wrap: wrap; gap: 0.6rem 0.5rem; padding: 1.1rem 1rem 0.4rem; }
+    .nav-links { display: contents; }
+    .brand { order: 0; flex: 1; font-size: 1.05rem; }
+    .nav-btn { order: 1; margin-left: 0; }
+    .nav-container::after { content: ''; order: 2; flex-basis: 100%; height: 0; }
+    .nav-item {
+        order: 3;
+        flex: 1;
+        text-align: center;
+        white-space: nowrap;
+        padding: 0.5rem 0.4rem;
+        background: rgba(255, 255, 255, 0.07);
+    }
+    .nav-item[hidden] { display: none !important; }
+    .brand span { display: inline; }
+
+    /* Shorter hero so the menu shows sooner */
+    .hero { padding: 1.25rem 0 3rem; }
+    .main-title { font-size: clamp(2.4rem, 12vw, 3.2rem); }
+    .subtitle { font-size: 1rem; margin-top: 0.75rem; }
+    .signed-in { margin-top: 0.9rem; font-size: 0.85rem; max-width: 100%; overflow-wrap: anywhere; }
+    .hero-inner { gap: 1.25rem; }
+    .hero-count { padding-top: 1rem; }
+    .unit { padding: 0.5rem 0.2rem 0.4rem; }
+    .unit-num { font-size: 1.7rem; }
+    .count-label { font-size: 0.9rem; }
+    .tally-btn { padding: 0.45rem 0.8rem 0.5rem; }
+    .tally-num { font-size: 1.35rem; }
+
+    .section-header { margin-bottom: 1.5rem; }
+
+    /* Menu plates */
+    .menu-grid { gap: 1.75rem 0.9rem; }
+    .plate { padding: 7px; }
+    .plate-wrap .final-badge { right: 0; bottom: 2%; font-size: 0.72rem; padding: 0.15rem 0.55rem; }
+    .dish-meta { font-size: 0.92rem; }
+    .participant-name { font-size: 0.85rem; }
+
+    /* My dish */
+    .panel { padding: 1.1rem; }
+    .mine-current { flex-direction: column; align-items: stretch; gap: 1.1rem; text-align: center; }
+    .mine-current .plate-lg { max-width: 170px; margin: 0 auto; }
+    .mine-current .save-btn { width: 100%; }
+    .mine-current .food-name { font-size: 1.4rem; }
+    .stage-picker { display: grid; grid-template-columns: 1fr 1fr; }
+    .stage:last-child { grid-column: 1 / -1; }
+    .form-actions { flex-direction: column-reverse; }
+    .form-actions .save-btn { width: 100%; }
+    .password-panel summary { padding: 0.9rem 1.1rem; }
+    .password-panel form { padding: 1rem 1.1rem 1.1rem; }
+
+    /* People: each person becomes a card */
+    .table-panel { padding: 0; background: transparent; border: none; }
+    .people-table, .people-table tbody { display: block; }
+    .people-table thead { display: none; }
+    .people-table tr {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 0.9rem 1rem;
+        margin-bottom: 0.75rem;
+    }
+    .people-table td { display: block; padding: 0; border: none; }
+    .people-table td:nth-child(1) { font-weight: 700; color: var(--ink); font-size: 1.05rem; }
+    .people-table td:nth-child(2) { display: block; }
+    .people-table td:nth-child(2) code { font-size: 0.8rem; }
+    .row-actions {
+        text-align: left;
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.4rem;
+        padding-top: 0.6rem !important;
+        border-top: 1px solid #efeef6 !important;
+    }
+    .link-btn {
+        margin: 0;
+        padding: 0.4rem 0.75rem;
+        border-radius: 999px;
+        background: #efeef6;
+        text-decoration: none;
+        font-size: 0.85rem;
+    }
+    .link-btn.danger { background: #fde4dc; }
+    .empty-state.small { background: var(--surface); border-radius: var(--radius); }
+
+    /* Pop-ups slide up from the bottom like a sheet */
+    .modal { align-items: flex-end; padding: 0; }
+    .modal-content { max-width: none; border-radius: 18px 18px 0 0; }
+    .details-body { max-height: 75vh; }
+    .detail-thumb { width: 52px; height: 52px; }
+
+    .toast { bottom: 1rem; max-width: calc(100% - 2rem); text-align: center; }
+}
+
+@media (max-width: 400px) {
+    .brand span { display: inline; }
+    .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .food-name { font-size: 1rem; }
+}
+
+/* On phones, keep the hero short on My dish and People so the form is right there */
+@media (max-width: 720px) {
+    body:not([data-view="menu"]) .hero .subtitle,
+    body:not([data-view="menu"]) .hero-count { display: none; }
+    body:not([data-view="menu"]) .main-title { font-size: 2rem; }
+    body:not([data-view="menu"]) .hero { padding-bottom: 2.25rem; }
+}
