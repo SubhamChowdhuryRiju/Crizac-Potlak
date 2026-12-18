@@ -3,13 +3,14 @@
 A small portal for the office potluck.
 
 - **Admin** logs in, adds people, and gets a username and password to share with each person.
-- **People** log in and add the food they're bringing: name, photo and quantity.
-  After saving they can change it **once**. After that it is locked for good (enforced on the server).
+- **People** log in and add the food they're bringing: name, photo and quantity (all required).
+  Once saved the dish is **locked**. To change it they tap *Ask to change my dish*; the admin sees the request
+  under People and taps *Allow change*. They can then edit it once, and it locks again (enforced on the server).
 - People can change their own password from the My dish page.
-- Everyone updates a **cooking progress** bar (Not started → Ready) from home; it shows on the menu and doesn't use up their change.
+- Everyone updates a **cooking progress** bar (Not started → Ready) from home; it shows on the menu and never needs approval.
 - The **admin** has their own dish too (My dish), can change it any time, and can add or edit anyone's dish from People, even after it's locked.
 
-If you ran `setup.sql` before the progress bar existed, run [`supabase/add-progress.sql`](supabase/add-progress.sql) once.
+If you ran `setup.sql` before progress and approvals existed, run [`supabase/add-approvals.sql`](supabase/add-approvals.sql) once.
 - **Everyone** can see the menu on the home page.
 
 ## Setup (one time)

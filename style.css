@@ -655,3 +655,6 @@ input[type="text"]:focus, input[type="password"]:focus {
 @media (prefers-reduced-motion: reduce) {
     .bar-fill { transition: none; }
 }
+.tag-ask { background: #fde4dc; color: #8a2412; }
+.requests-note { background: #fff4dc; border-color: #f3cf8a; color: #6b4200; font-weight: 600; }
+#mine-request-btn, #mine-allow-btn { display: block; }

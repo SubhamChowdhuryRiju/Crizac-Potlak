@@ -199,16 +199,19 @@ function renderMyDish() {
     const own = !dishMember || dishMember.self;
     const hasDish = !!myDish;
     const locked = hasDish && myDish.locked;
+    const requested = hasDish && myDish.change_requested;
     const showForm = !hasDish || editing;
 
     $('mine-title').textContent = own ? 'My dish' : `${dishMember.name}'s dish`;
     $('mine-back').hidden = own;
     $('password-panel').hidden = admin;
     $('name-group').hidden = !(admin && own && showForm);
-    $('mine-locked-note').hidden = !locked;
+    $('mine-locked-note').hidden = true;
     $('mine-current').hidden = !hasDish || editing;
     $('mine-form').hidden = !showForm;
     $('mine-edit-btn').hidden = locked;
+    $('mine-request-btn').hidden = admin || !locked || requested;
+    $('mine-allow-btn').hidden = !(admin && !own && hasDish && myDish.edit_count >= 1);
     $('mine-cancel').hidden = !editing;
     $('mine-error').textContent = '';
 
@@ -217,37 +220,67 @@ function renderMyDish() {
         $('mine-current-food').textContent = myDish.food_name;
         $('mine-current-qty').textContent = myDish.quantity;
         let status;
-        if (admin) status = own ? 'You can change this any time' : (myDish.used_change ? 'They used their change' : 'They can still change it once');
-        else status = locked ? 'Final' : 'You can change this one time';
+        let open;
+        if (admin && own) { status = 'You can change this any time'; open = true; }
+        else if (requested) { status = admin ? 'Asking to change their dish' : 'Change requested. Waiting for the organiser.'; open = true; }
+        else if (myDish.can_change) { status = admin ? 'Allowed to change it once' : 'The organiser let you change this once'; open = true; }
+        else { status = 'Locked'; open = false; }
         $('mine-current-status').textContent = status;
-        $('mine-current-status').className = `lock-pill ${locked || (admin && myDish.used_change && !own) ? 'locked' : 'open'}`;
-        $('mine-edit-btn').textContent = admin ? 'Edit dish' : 'Use my one change';
+        $('mine-current-status').className = `lock-pill ${open ? 'open' : 'locked'}`;
+        $('mine-edit-btn').textContent = admin ? 'Edit dish' : 'Change my dish';
+        $('mine-allow-btn').textContent = requested ? 'Allow their change' : 'Let them change it';
         renderProgress(myDish.progress || 0);
     }
 
     const warning = $('mine-form-warning');
     if (admin) {
         warning.hidden = own;
-        warning.textContent = `You're editing ${dishMember ? dishMember.name : 'this person'}'s dish as the organiser. This doesn't use up their one change.`;
+        warning.textContent = `You're editing ${dishMember ? dishMember.name : 'this person'}'s dish as the organiser.`;
         $('mine-help').textContent = own
             ? "What you're bringing. As the organiser you can change it any time."
             : 'As the organiser you can change this dish any time.';
         $('mine-save').textContent = 'Save dish';
     } else if (!hasDish) {
         warning.hidden = false;
-        warning.textContent = 'You can change your dish one time after saving. After that it is fixed.';
-        $('mine-help').textContent = "Tell everyone what you're bringing. After saving, you can change it only once.";
+        warning.textContent = 'After you save, your dish is locked. To change it later, ask the organiser.';
+        $('mine-help').textContent = "Tell everyone what you're bringing.";
         $('mine-save').textContent = 'Save my dish';
     } else if (editing) {
         warning.hidden = false;
-        warning.textContent = 'This is your only change. After you save, your dish is locked for good.';
-        $('mine-help').textContent = 'This is your one change.';
+        warning.textContent = 'After you save, your dish locks again. Another change needs the organiser\'s OK.';
+        $('mine-help').textContent = 'The organiser allowed this change.';
         $('mine-save').textContent = 'Save and lock';
+    } else if (requested) {
+        $('mine-help').textContent = "You've asked to change your dish. You'll be able to edit it once the organiser allows it.";
+    } else if (locked) {
+        $('mine-help').textContent = 'Your dish is locked. Need to change it? Ask the organiser.';
     } else {
-        $('mine-help').textContent = locked ? 'Thanks! Your dish is final.' : 'Your dish is saved.';
+        $('mine-help').textContent = 'The organiser allowed you to change your dish once.';
     }
     $('dish-photo-hint').textContent = hasDish && editing ? 'Tap the photo to replace it.' : '';
 }
+
+$('mine-request-btn').addEventListener('click', async () => {
+    if (!confirm('Ask the organiser to let you change your dish?')) return;
+    try {
+        const data = await api('dish', { method: 'POST', body: { action: 'request_change' } });
+        myDish = data.dish;
+        renderMyDish();
+        toast('Request sent to the organiser.');
+    } catch (err) {
+        toast(err.message);
+    }
+});
+
+$('mine-allow-btn').addEventListener('click', async () => {
+    try {
+        await api('approve', { method: 'POST', body: { member_id: dishTarget, allow: true } });
+        toast(`${dishMember.name} can now change their dish once.`);
+        loadMyDish();
+    } catch (err) {
+        toast(err.message);
+    }
+});
 
 function renderProgress(value) {
     $('progress-label').textContent = stageLabel(value);
@@ -364,7 +397,7 @@ $('mine-form').addEventListener('submit', async (e) => {
         $('mine-error').textContent = 'Add a photo of the food.';
         return;
     }
-    if (editing && !isAdmin() && !confirm('This is your only change. After saving, your dish is locked. Continue?')) return;
+    if (!isAdmin() && !confirm('After saving, your dish is locked. To change it again you will need the organiser\'s OK. Save?')) return;
 
     const button = $('mine-save');
     button.disabled = true;
@@ -388,7 +421,7 @@ $('mine-form').addEventListener('submit', async (e) => {
         if (ownAdmin && dishMember) dishMember.name = $('dish-name').value.trim();
         renderMyDish();
         if (isAdmin()) toast('Dish saved.');
-        else toast(myDish.locked ? 'Saved. Your dish is now locked.' : 'Saved! You can change it once if needed.');
+        else toast('Saved. Your dish is now locked.');
     } catch (err) {
         $('mine-error').textContent = err.message;
         if (/locked/i.test(err.message)) loadMyDish();
@@ -428,7 +461,7 @@ async function loadPeople() {
         const body = $('people-body');
         body.innerHTML = data.members.map((m) => {
             const dish = m.dish
-                ? `${escapeHtml(m.dish.food_name)} <span class="muted">(${escapeHtml(m.dish.quantity)})</span> ${m.dish.locked && !m.is_admin ? '<span class="tag">final</span>' : ''}<div class="table-stage">${stageLabel(m.dish.progress)}</div>`
+                ? `${escapeHtml(m.dish.food_name)} <span class="muted">(${escapeHtml(m.dish.quantity)})</span> ${m.is_admin ? '' : m.dish.change_requested ? '<span class="tag tag-ask">wants to change</span>' : m.dish.can_change ? '<span class="tag tag-you">can change</span>' : ''}<div class="table-stage">${stageLabel(m.dish.progress)}</div>`
                 : '<span class="muted">Not added yet</span>';
             return `
                 <tr>
@@ -437,12 +470,18 @@ async function loadPeople() {
                     <td>${dish}</td>
                     <td class="row-actions">
                         <button class="link-btn" data-edit="${escapeHtml(m.id)}" data-self="${m.is_admin ? '1' : ''}">${m.dish ? 'Edit dish' : 'Add dish'}</button>
+                        ${m.dish && m.dish.change_requested ? `<button class="link-btn" data-allow="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Allow change</button><button class="link-btn danger" data-decline="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Decline</button>` : ''}
                         ${m.is_admin ? '' : `<button class="link-btn" data-reset="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Reset password</button>
                         <button class="link-btn danger" data-remove="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Remove</button>`}
                     </td>
                 </tr>`;
         }).join('');
         $('people-empty').hidden = data.members.length > 0;
+        const asking = data.members.filter((m) => m.dish && m.dish.change_requested).length;
+        $('requests-note').hidden = asking === 0;
+        $('requests-note').textContent = asking === 1
+            ? '1 person is asking to change their dish. Use Allow change or Decline below.'
+            : `${asking} people are asking to change their dish. Use Allow change or Decline below.`;
     } catch (err) {
         $('admin-error').textContent = err.message;
     }
@@ -490,6 +529,17 @@ $('add-form').addEventListener('submit', async (e) => {
 $('people-body').addEventListener('click', async (e) => {
     if (e.target.dataset.edit) {
         openDishFor(e.target.dataset.self ? null : e.target.dataset.edit);
+        return;
+    }
+    if (e.target.dataset.allow || e.target.dataset.decline) {
+        const allow = !!e.target.dataset.allow;
+        try {
+            await api('approve', { method: 'POST', body: { member_id: e.target.dataset.allow || e.target.dataset.decline, allow } });
+            toast(allow ? `${e.target.dataset.name} can now change their dish once.` : `Request from ${e.target.dataset.name} declined.`);
+            loadPeople();
+        } catch (err) {
+            $('admin-error').textContent = err.message;
+        }
         return;
     }
     const resetId = e.target.dataset.reset;

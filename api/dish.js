@@ -1,5 +1,9 @@
-// A member adds the dish they are bringing. They can change it once; after that it is locked.
+// A member adds the dish they are bringing. Once saved it is locked. To change it they ask the
+// organiser, and only after the organiser allows it can they edit it, once, before it locks again.
 // The admin (organiser) has a dish of their own and can change any dish at any time.
+//
+// edit_count: 1 = locked, 0 = the organiser has allowed one change.
+// change_requested: true while the person is waiting for the organiser to answer.
 const { HttpError, db, requireRole, readBody, ensureAdminMember, handler } = require('./_lib');
 
 const MAX_IMAGE_CHARS = 2_000_000; // ~1.5 MB once decoded; the page shrinks photos well below this
@@ -14,7 +18,8 @@ function shape(dish, admin) {
     edit_count: dish.edit_count,
     progress: dish.progress || 0,
     locked: !admin && dish.edit_count >= 1,
-    used_change: dish.edit_count >= 1,
+    can_change: dish.edit_count === 0,
+    change_requested: !!dish.change_requested,
     updated_at: dish.updated_at,
   };
 }
@@ -46,6 +51,19 @@ module.exports = handler({
     const body = readBody(req);
     const target = await resolveTarget(session, body.member_id);
 
+    // A member asks the organiser for permission to change their dish.
+    if (body.action === 'request_change') {
+      if (admin) throw new HttpError(400, 'The organiser can change dishes directly.');
+      const rows = await db(
+        'PATCH',
+        `dishes?member_id=eq.${encodeURIComponent(target.id)}&edit_count=gte.1`,
+        { change_requested: true },
+        'return=representation'
+      );
+      if (!rows || !rows.length) throw new HttpError(400, 'You can already change your dish.');
+      return { dish: shape(rows[0], admin) };
+    }
+
     const food = String(body.food_name || '').trim();
     const quantity = String(body.quantity || '').trim();
     const image = body.image ? String(body.image) : '';
@@ -70,13 +88,13 @@ module.exports = handler({
       await db('PATCH', `members?id=eq.${memberId}`, { name: displayName });
     }
 
-    // First time: create it. Food, quantity and photo are all required.
+    // First time: create it, locked. Food, quantity and photo are all required.
     if (!existing || !existing.length) {
       if (!image) throw new HttpError(400, 'Add a photo of the food.');
       const rows = await db(
         'POST',
         'dishes',
-        { member_id: target.id, food_name: food, quantity, image, edit_count: 0 },
+        { member_id: target.id, food_name: food, quantity, image, edit_count: 1, change_requested: false },
         'return=representation'
       );
       return { dish: shape(rows[0], admin) };
@@ -85,25 +103,25 @@ module.exports = handler({
     const update = { food_name: food, quantity, updated_at: new Date().toISOString() };
     if (image) update.image = image;
 
-    // The organiser can change any dish at any time, and doing so doesn't use up the person's change.
+    // The organiser can change any dish at any time. This doesn't change whether the person may edit it.
     if (admin) {
       const rows = await db('PATCH', `dishes?member_id=eq.${memberId}`, update, 'return=representation');
       return { dish: shape(rows[0], admin) };
     }
 
-    // A member's one allowed change. The edit_count=eq.0 filter makes this safe
-    // even if two saves race each other.
-    if (existing[0].edit_count >= 1) {
-      throw new HttpError(403, 'Your dish is locked. It was already changed once.');
-    }
+    // A member's change, allowed by the organiser. The edit_count=eq.0 filter makes this safe
+    // even if two saves race each other. Saving locks it again.
+    const lockedMessage = 'Your dish is locked. Ask the organiser to let you change it.';
+    if (existing[0].edit_count >= 1) throw new HttpError(403, lockedMessage);
     update.edit_count = 1;
+    update.change_requested = false;
     const rows = await db(
       'PATCH',
       `dishes?member_id=eq.${memberId}&edit_count=eq.0`,
       update,
       'return=representation'
     );
-    if (!rows || !rows.length) throw new HttpError(403, 'Your dish is locked. It was already changed once.');
+    if (!rows || !rows.length) throw new HttpError(403, lockedMessage);
     return { dish: shape(rows[0], admin) };
   },
 });

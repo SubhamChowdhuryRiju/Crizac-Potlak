@@ -18,8 +18,9 @@ create table public.dishes (
   food_name text not null,
   quantity text not null,
   image text not null,            -- the photo, stored as a small JPEG data URL
-  edit_count integer not null default 0,  -- 0 = can still change once, 1 = locked
+  edit_count integer not null default 1,  -- 1 = locked, 0 = organiser allowed one change
   progress integer not null default 0,    -- cooking progress: 0, 25, 50, 75 or 100
+  change_requested boolean not null default false, -- waiting for the organiser to allow a change
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

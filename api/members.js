@@ -51,7 +51,7 @@ module.exports = handler({
           ...m,
           is_admin: m.username === adminUsername(),
           dish: dish
-            ? { food_name: dish.food_name, quantity: dish.quantity, locked: dish.edit_count >= 1, progress: dish.progress || 0 }
+            ? { food_name: dish.food_name, quantity: dish.quantity, locked: dish.edit_count >= 1, can_change: dish.edit_count === 0, change_requested: !!dish.change_requested, progress: dish.progress || 0 }
             : null,
         };
       }),
