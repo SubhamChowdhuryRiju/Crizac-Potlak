@@ -14,7 +14,7 @@ module.exports = handler({
         food_name: d.food_name,
         quantity: d.quantity,
         image: d.image,
-        locked: d.edit_count >= 1,
+        final: d.edit_count >= 1 && !d.change_requested,
         progress: d.progress || 0,
       }));
     const withDish = new Set((dishes || []).map((d) => d.member_id));
