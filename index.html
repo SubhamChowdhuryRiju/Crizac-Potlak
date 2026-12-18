@@ -39,11 +39,17 @@
                 <p class="signed-in" id="signed-in-box" hidden>Signed in as <strong id="signed-in-name"></strong></p>
             </div>
             <div class="hero-count">
-                <div class="countdown" id="countdown"></div>
-                <dl class="tally">
-                    <div><dt>Dishes</dt><dd id="stat-dishes">0</dd></div>
-                    <div><dt>People</dt><dd id="stat-members">0</dd></div>
-                </dl>
+                <div class="countdown" id="countdown" aria-live="off"></div>
+                <div class="tally">
+                    <button class="tally-btn" id="tally-dishes" aria-haspopup="dialog">
+                        <span class="tally-label">Dishes</span>
+                        <span class="tally-num" id="stat-dishes">0</span>
+                    </button>
+                    <button class="tally-btn" id="tally-people" aria-haspopup="dialog">
+                        <span class="tally-label">People</span>
+                        <span class="tally-num" id="stat-members">0</span>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -218,6 +224,17 @@
                 <div class="form-error" id="login-error" role="alert"></div>
                 <button type="submit" class="save-btn" id="login-submit">Log in</button>
             </form>
+        </div>
+    </div>
+
+    <!-- Details modal (dishes / people) -->
+    <div id="details-modal" class="modal">
+        <div class="modal-content modal-wide" role="dialog" aria-labelledby="details-heading">
+            <div class="modal-header">
+                <h2 id="details-heading"></h2>
+                <button class="close-btn" id="details-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body details-body" id="details-body"></div>
         </div>
     </div>
 

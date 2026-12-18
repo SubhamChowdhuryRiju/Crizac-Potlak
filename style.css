@@ -190,23 +190,58 @@ button { font: inherit; color: inherit; }
     padding-left: 2rem;
 }
 
-.countdown { display: flex; flex-direction: column; }
-.count-num {
+.countdown { display: flex; flex-direction: column; gap: 0.5rem; }
+.units { display: flex; gap: 0.6rem; }
+.unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 4.1rem;
+    padding: 0.6rem 0.4rem 0.45rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+}
+.unit-num {
     font-family: var(--display);
     font-weight: 800;
-    font-size: clamp(3rem, 6vw, 4.5rem);
+    font-size: clamp(1.9rem, 3.6vw, 2.6rem);
     line-height: 1;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+.unit:first-child .unit-num { color: var(--marigold); }
+.unit-label { margin-top: 0.3rem; font-size: 0.78rem; color: rgba(255, 255, 255, 0.65); }
+.count-big {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    line-height: 1;
+    color: var(--marigold);
 }
 .count-label { color: rgba(255, 255, 255, 0.72); font-weight: 500; }
 
 .tally {
     display: flex;
-    gap: 2rem;
+    gap: 0.75rem;
     margin-top: 1.5rem;
 }
-.tally dt { font-size: 0.85rem; color: rgba(255, 255, 255, 0.6); }
-.tally dd { font-family: var(--display); font-weight: 700; font-size: 1.6rem; line-height: 1.1; }
+.tally-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 6.5rem;
+    padding: 0.55rem 1rem 0.6rem;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    border-radius: 12px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    text-align: left;
+}
+.tally-btn:hover { border-color: var(--marigold); background: rgba(245, 165, 36, 0.12); }
+.tally-label { font-size: 0.85rem; color: rgba(255, 255, 255, 0.7); }
+.tally-label::after { content: ' ›'; color: var(--marigold); }
+.tally-num { font-family: var(--display); font-weight: 700; font-size: 1.6rem; line-height: 1.1; }
 
 /* ---------- Layout ---------- */
 .container {
@@ -556,12 +591,11 @@ input[type="text"]:focus, input[type="password"]:focus {
         padding-left: 0;
         border-top: 1.5px solid rgba(255, 255, 255, 0.18);
         padding-top: 1.25rem;
-        display: flex;
-        align-items: end;
-        justify-content: space-between;
-        gap: 1rem;
     }
-    .tally { margin-top: 0; gap: 1.25rem; }
+    .units { gap: 0.4rem; }
+    .unit { flex: 1; min-width: 0; }
+    .tally { margin-top: 1rem; }
+    .tally-btn { flex: 1; }
     .container { padding: 2rem 1rem 2.5rem; }
     .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
     .food-name { font-size: 1.05rem; }
@@ -658,3 +692,37 @@ input[type="text"]:focus, input[type="password"]:focus {
 .tag-ask { background: #fde4dc; color: #8a2412; }
 .requests-note { background: #fff4dc; border-color: #f3cf8a; color: #6b4200; font-weight: 600; }
 #mine-request-btn, #mine-allow-btn { display: block; }
+
+/* ---------- Details modal ---------- */
+.modal-wide { max-width: 560px; }
+.details-body { max-height: min(70vh, 640px); overflow-y: auto; }
+.detail-summary { margin-bottom: 0.75rem; }
+.detail-list { list-style: none; }
+.detail-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #efeef6;
+}
+.detail-list li:last-child { border-bottom: none; }
+.detail-thumb { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+.detail-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.detail-main strong { font-family: var(--display); color: var(--ink); font-size: 1.05rem; }
+.detail-main .dish-progress { margin: 0.4rem 0 0; max-width: none; }
+.detail-main .stage-text { margin-top: 0.2rem; }
+.people-list li strong { flex: 1; color: var(--ink); font-weight: 600; }
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: var(--marigold);
+    font-family: var(--display);
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.tag-done { background: #e3f2e9; color: #1e5a37; }
+.tag-wait { background: #efeef6; color: var(--muted); }

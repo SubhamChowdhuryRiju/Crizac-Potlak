@@ -143,6 +143,7 @@ function progressBar(value) {
 async function loadMenu() {
     try {
         const data = await api('menu');
+        menuData = data;
         const grid = $('menu-grid');
         grid.innerHTML = data.items.map((item) => `
             <article class="dish">
@@ -562,20 +563,86 @@ $('people-body').addEventListener('click', async (e) => {
 });
 
 // ---------- Countdown ----------
+// Lunch on Monday 21 December 2026, 1:00 PM India time (UTC+5:30).
+const EVENT_START = Date.parse('2026-12-21T13:00:00+05:30');
+const EVENT_END = EVENT_START + 4 * 3600 * 1000;
+
 function renderCountdown() {
-    const now = new Date();
-    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    const days = Math.round((Date.UTC(2026, 11, 21) - today) / 86400000);
     const el = $('countdown');
-    if (days > 1) el.innerHTML = `<span class="count-num">${days}</span><span class="count-label">days to go</span>`;
-    else if (days === 1) el.innerHTML = '<span class="count-num">1</span><span class="count-label">day to go</span>';
-    else if (days === 0) el.innerHTML = '<span class="count-num">Today</span><span class="count-label">see you at lunch</span>';
-    else el.innerHTML = '<span class="count-num">Thank you</span><span class="count-label">for a lovely potluck</span>';
+    const now = Date.now();
+    if (now >= EVENT_END) {
+        el.innerHTML = '<span class="count-big">Thank you</span><span class="count-label">for a lovely potluck</span>';
+        return false;
+    }
+    if (now >= EVENT_START) {
+        el.innerHTML = '<span class="count-big">It\'s on!</span><span class="count-label">Grab a plate</span>';
+        return true;
+    }
+    let left = Math.floor((EVENT_START - now) / 1000);
+    const days = Math.floor(left / 86400); left %= 86400;
+    const hours = Math.floor(left / 3600); left %= 3600;
+    const mins = Math.floor(left / 60);
+    const secs = left % 60;
+    const unit = (n, label) => `<div class="unit"><span class="unit-num">${String(n).padStart(2, '0')}</span><span class="unit-label">${label}</span></div>`;
+    el.innerHTML = `
+        <div class="units">${unit(days, days === 1 ? 'day' : 'days')}${unit(hours, 'hrs')}${unit(mins, 'min')}${unit(secs, 'sec')}</div>
+        <span class="count-label">until lunch, 21 Dec, 1:00 PM</span>`;
+    return true;
 }
+
+function startCountdown() {
+    if (renderCountdown()) setInterval(renderCountdown, 1000);
+}
+
+// ---------- Dishes / people details ----------
+let menuData = { items: [], people: [] };
+const detailsModal = $('details-modal');
+
+function openDetails(kind) {
+    const body = $('details-body');
+    if (kind === 'dishes') {
+        $('details-heading').textContent = `Dishes (${menuData.items.length})`;
+        body.innerHTML = menuData.items.length
+            ? `<ul class="detail-list">${menuData.items.map((item) => `
+                <li>
+                    <img src="${escapeHtml(item.image)}" alt="" class="detail-thumb">
+                    <div class="detail-main">
+                        <strong>${escapeHtml(item.food_name)}</strong>
+                        <span class="muted">${escapeHtml(item.quantity)} · from ${escapeHtml(item.name)}</span>
+                        ${progressBar(item.progress)}
+                    </div>
+                </li>`).join('')}</ul>`
+            : '<p class="muted">No dishes yet.</p>';
+    } else {
+        const people = menuData.people || [];
+        const pending = people.filter((p) => !p.has_dish).length;
+        $('details-heading').textContent = `People (${people.length})`;
+        body.innerHTML = people.length
+            ? `<p class="muted detail-summary">${people.length - pending} have added a dish${pending ? `, ${pending} still to go` : ''}.</p>
+               <ul class="detail-list people-list">${people.map((p) => `
+                <li>
+                    <span class="avatar" aria-hidden="true">${escapeHtml(p.name.trim().charAt(0).toUpperCase())}</span>
+                    <strong>${escapeHtml(p.name)}</strong>
+                    <span class="tag ${p.has_dish ? 'tag-done' : 'tag-wait'}">${p.has_dish ? 'Dish added' : 'Not added yet'}</span>
+                </li>`).join('')}</ul>`
+            : '<p class="muted">No one has been added yet.</p>';
+    }
+    detailsModal.style.display = 'flex';
+    $('details-close').focus();
+}
+
+function closeDetails() { detailsModal.style.display = 'none'; }
+$('tally-dishes').addEventListener('click', () => openDetails('dishes'));
+$('tally-people').addEventListener('click', () => openDetails('people'));
+$('details-close').addEventListener('click', closeDetails);
+detailsModal.addEventListener('click', (e) => { if (e.target === detailsModal) closeDetails(); });
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeDetails(); closeLogin(); }
+});
 
 // ---------- Start ----------
 async function init() {
-    renderCountdown();
+    startCountdown();
     renderAuth();
     if (localStorage.getItem(TOKEN_KEY)) {
         try {
