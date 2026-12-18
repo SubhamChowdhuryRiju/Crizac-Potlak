@@ -43,6 +43,7 @@ const views = { menu: $('view-menu'), mine: $('view-mine'), admin: $('view-admin
 const navs = { menu: $('nav-menu'), mine: $('nav-mine'), admin: $('nav-admin') };
 
 function show(view) {
+    document.body.dataset.view = view;
     Object.entries(views).forEach(([key, el]) => { el.hidden = key !== view; });
     Object.entries(navs).forEach(([key, el]) => el.classList.toggle('active', key === view));
     if (view === 'menu' || view === 'mine') loadMenu();
