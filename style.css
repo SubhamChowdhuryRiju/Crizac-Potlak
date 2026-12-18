@@ -269,6 +269,17 @@ button { font: inherit; color: inherit; }
 }
 
 .dish { text-align: center; }
+/* Line up name, quantity, progress and cook across a row, even when one name wraps. */
+@supports (grid-template-rows: subgrid) {
+    .dish {
+        display: grid;
+        grid-row: span 5;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+        align-content: start;
+    }
+    .dish > * { align-self: start; width: 100%; min-width: 0; }
+}
 
 .plate {
     width: 100%;
