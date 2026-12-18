@@ -1,309 +1,383 @@
-const menuItems = [
-    { id: 1, name: "Subham", food: "Chicken Momo", img: "https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&w=400&q=80", status: "Not Started", progress: 0 },
-    { id: 2, name: "Indra", food: "Veg Noodles", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdh-JpQtxJcT7Q8SOYN7vNZeqQKUScE1HF8Q&s", status: "Not Started", progress: 0 },
-    { id: 3, name: "Meghaa", food: "Chilli Chicken", img: "https://images.slurrp.com/prod/recipe_images/transcribe/side%20dish/Chilli_Chicken.webp?impolicy=slurrp-20210601&width=1200&height=900&q=75", status: "Not Started", progress: 0 },
-    { id: 4, name: "Anita", food: "Kerala fish fry", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTg_jkRBlV-TQjXn56fggbgbgi4_j9H2kNmcQ&s", status: "Not Started", progress: 0 },
-    { id: 5, name: "Piyo", food: "Lemon Rice", img: "https://feelgoodfoodie.net/wp-content/uploads/2025/02/Lemon-Rice-11-500x500.jpg", status: "Not Started", progress: 0 },
-    { id: 6, name: "Piyo", food: "Butter Garlic Chicken", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8OA8O1QXEuifRujq6Ne1ZwcnHpGtNzWkRNw&s", status: "Not Started", progress: 0 },
-    { id: 7, name: "Raju", food: "Porota", img: "https://c.ndtvimg.com/2023-01/qhqiliag_parotta_625x300_13_January_23.jpg", status: "Not Started", progress: 0 },
-    { id: 8, name: "Sumit", food: "Paneer pasinda", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJPMwlYFmyufXgFJdV9M59XGJtU3ZUxJ2ZlQ&s", status: "Not Started", progress: 0 },
-    { id: 9, name: "Siddhant", food: "Cold drink", img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=400&q=80", status: "Not Started", progress: 0 },
-    { id: 10, name: "Sandip", food: "Sechuwan rice", img: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=400&q=80", status: "Not Started", progress: 0 },
-    { id: 11, name: "Satyaki", food: "Sweets", img: "https://www.eg2i.com/uploads/product_image/product_795_1.jpg", status: "Not Started", progress: 0 },
-    { id: 12, name: "Subham 2", food: "Chicken Bharta", img: "https://lh6.googleusercontent.com/proxy/_CmUwwtNoUn7QUHKbE_rFGeWaLIFgK_z_NYK7UBsITh34_Z75fgcNZoQbnu6au8tppvEWVt_7W9up0v-YilQ0J60PY7q9WE", status: "Not Started", progress: 0 },
-    { id: 13, name: "Priyanka", food: "Chowmein Singara", img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80", status: "Not Started", progress: 0 },
-    { id: 14, name: "Sourav", food: "Baby corn", img: "https://img-cdn.publive.online/fit-in/640x430/filters:format(webp)/sanjeev-kapoor/media/media_files/VLIL6LHbVEBUHhmwI3IW.jpg", status: "Not Started", progress: 0 },
-    { id: 15, name: "Trisha", food: "Mixed fried rice", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSv2Tg1aXhldO7f1HZntOYC-Tx8FDDs8H51Hw&s", status: "Not Started", progress: 0 },
-    { id: 16, name: "Kunal", food: "Chatni and Papad", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQHaFdia1xYoCWcN9tbNhTVNY-BWkw9c8Cq8g&s", status: "Not Started", progress: 0 },
-    { id: 17, name: "Kusum", food: "Special Aloo dom", img: "https://lh6.googleusercontent.com/proxy/eERvFKLqJpRqGZE5xTotdBhK-yS090R6B4aVtoXslyI1nFrfDoPSZeXfnDxlaHbSJ9SXukbOm-6mOpQdLznOyTEtUAzOdrnMBHo", status: "Not Started", progress: 0 },
-    { id: 18, name: "Sibendu Da", food: "Kalakand", img: "https://www.nestleprofessional.in/sites/default/files/2022-07/Kalakand-420x330.webp", status: "Not Started", progress: 0 }
-];
+// ---------- State ----------
+const TOKEN_KEY = 'potluck_token';
+let session = null; // { role: 'admin' | 'member', name }
+let myDish = null;
+let editing = false;
 
-const userCredentials = [
-    { username: "Subham", password: "unique" },
-    { username: "Indra", password: "indra789" },
-    { username: "Meghaa", password: "meghaa456" },
-    { username: "Anita", password: "anita_pass" },
-    { username: "Piyo", password: "piyo!2026" },
-    { username: "Raju", password: "raju#potluck" },
-    { username: "Sumit", password: "sumit@123" },
-    { username: "Siddhant", password: "sid_food" },
-    { username: "Sandip", password: "sandip999" },
-    { username: "Satyaki", password: "satya_55" },
-    { username: "Subham 2", password: "subham2_xyz" },
-    { username: "Priyanka", password: "priya!abc" },
-    { username: "Sourav", password: "sourav_11" },
-    { username: "Trisha", password: "trisha_90" },
-    { username: "Kunal", password: "kunal_pass" },
-    { username: "Kusum", password: "kusum_cooks" },
-    { username: "Sibendu Da", password: "sibendu_da" }
-];
+const $ = (id) => document.getElementById(id);
 
-const menuGrid = document.getElementById('menu-grid');
-const teamGrid = document.getElementById('team-grid');
-const galleryGrid = document.getElementById('gallery-grid');
-
-const viewEvents = document.getElementById('view-events');
-const viewTeam = document.getElementById('view-team');
-const viewGallery = document.getElementById('view-gallery');
-
-const navEvents = document.getElementById('nav-events');
-const navTeam = document.getElementById('nav-team');
-const navGallery = document.getElementById('nav-gallery');
-
-const modal = document.getElementById('progress-modal');
-const closeBtn = document.querySelector('.close-btn');
-const saveBtn = document.getElementById('save-progress');
-const modalTitle = document.getElementById('modal-title');
-const modalFood = document.getElementById('modal-food');
-const progressStatusInput = document.getElementById('progress-status');
-const progressPercentageInput = document.getElementById('progress-percentage');
-const progressPercentageVal = document.getElementById('progress-percentage-val');
-
-let currentEditingId = null;
-
-// Initialize data from backend API
-async function loadData() {
-    try {
-        const res = await fetch('/api/progress');
-        if (res.ok) {
-            const json = await res.json();
-            const data = json.data || [];
-            
-            menuItems.forEach(item => {
-                const savedItem = data.find(d => d.id === item.id);
-                if (savedItem) {
-                    item.status = savedItem.status;
-                    item.progress = savedItem.progress;
-                }
-            });
-            
-            // Re-render the UI after data is loaded
-            renderGrid();
-            renderTeamGrid();
-            renderGalleryGrid();
-        } else {
-            console.error('Failed to load data:', await res.text());
-        }
-    } catch (error) {
-        console.error('Error fetching data:', error);
-    }
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
 }
 
-async function saveData(item) {
+function toast(message) {
+    const el = $('toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+async function api(path, options = {}) {
+    const headers = { 'Content-Type': 'application/json' };
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(`/api/${path}`, {
+        method: options.method || 'GET',
+        headers,
+        body: options.body ? JSON.stringify(options.body) : undefined,
+    });
+    let data = {};
+    try { data = await res.json(); } catch { /* empty body */ }
+    if (res.status === 401 && session && path !== 'login') {
+        logout();
+    }
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+}
+
+// ---------- Navigation ----------
+const views = { menu: $('view-menu'), mine: $('view-mine'), admin: $('view-admin') };
+const navs = { menu: $('nav-menu'), mine: $('nav-mine'), admin: $('nav-admin') };
+
+function show(view) {
+    Object.entries(views).forEach(([key, el]) => { el.hidden = key !== view; });
+    Object.entries(navs).forEach(([key, el]) => el.classList.toggle('active', key === view));
+    if (view === 'menu') loadMenu();
+    if (view === 'mine') loadMyDish();
+    if (view === 'admin') loadPeople();
+}
+
+navs.menu.addEventListener('click', () => show('menu'));
+navs.mine.addEventListener('click', () => show('mine'));
+navs.admin.addEventListener('click', () => show('admin'));
+
+function renderAuth() {
+    const loggedIn = !!session;
+    $('nav-login').hidden = loggedIn;
+    $('nav-logout').hidden = !loggedIn;
+    navs.mine.hidden = !(session && session.role === 'member');
+    navs.admin.hidden = !(session && session.role === 'admin');
+    $('signed-in-box').hidden = !loggedIn;
+    $('signed-in-name').textContent = loggedIn ? (session.role === 'admin' ? `${session.name} (admin)` : session.name) : '';
+}
+
+function logout() {
+    localStorage.removeItem(TOKEN_KEY);
+    session = null;
+    myDish = null;
+    renderAuth();
+    show('menu');
+}
+
+$('nav-logout').addEventListener('click', logout);
+
+// ---------- Login ----------
+const loginModal = $('login-modal');
+
+function openLogin() {
+    $('login-error').textContent = '';
+    $('login-form').reset();
+    loginModal.style.display = 'flex';
+    setTimeout(() => $('login-username').focus(), 50);
+}
+
+function closeLogin() {
+    loginModal.style.display = 'none';
+}
+
+$('nav-login').addEventListener('click', openLogin);
+$('login-close').addEventListener('click', closeLogin);
+loginModal.addEventListener('click', (e) => { if (e.target === loginModal) closeLogin(); });
+
+$('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = $('login-submit');
+    button.disabled = true;
+    $('login-error').textContent = '';
     try {
-        const res = await fetch('/api/progress', {
+        const data = await api('login', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                id: item.id,
-                status: item.status,
-                progress: item.progress
-            })
+            body: { username: $('login-username').value, password: $('login-password').value },
         });
-        
-        if (!res.ok) {
-            console.error('Failed to save data:', await res.text());
-            alert("Failed to save data. Please try again.");
-        }
-    } catch (error) {
-        console.error('Error saving data:', error);
-        alert("Failed to save data. Please try again.");
+        localStorage.setItem(TOKEN_KEY, data.token);
+        session = { role: data.role, name: data.name };
+        closeLogin();
+        renderAuth();
+        show(data.role === 'admin' ? 'admin' : 'mine');
+        toast(`Welcome, ${data.name}!`);
+    } catch (err) {
+        $('login-error').textContent = err.message;
+    } finally {
+        button.disabled = false;
     }
-}
+});
 
-function getStatusClass(status) {
-    switch (status) {
-        case 'Shopping Done': return 'status-shopping';
-        case 'Preparing': return 'status-preparing';
-        case 'Cooking': return 'status-cooking';
-        case 'Ready': return 'status-ready';
-        default: return 'status-not-started';
-    }
-}
-
-function renderGrid() {
-    menuGrid.innerHTML = '';
-    menuItems.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `
-            <img src="${item.img}" alt="${item.food}" class="card-image">
-            <div class="card-body">
-                <div class="card-header">
-                    <div class="food-name">${item.food}</div>
-                    <div class="participant-name">${item.name}</div>
-                </div>
-                <div class="progress-section">
-                    <div class="status-header">
-                        <span class="status-badge ${getStatusClass(item.status)}">${item.status}</span>
-                        <span class="progress-text">${item.progress}% Complete</span>
+// ---------- Public menu ----------
+async function loadMenu() {
+    try {
+        const data = await api('menu');
+        const grid = $('menu-grid');
+        grid.innerHTML = data.items.map((item) => `
+            <div class="card">
+                <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.food_name)}" class="card-image">
+                <div class="card-body">
+                    <div class="card-header">
+                        <div class="food-name">${escapeHtml(item.food_name)}</div>
+                        <div class="participant-name">${escapeHtml(item.name)}</div>
                     </div>
-                    <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" style="width: ${item.progress}%"></div>
-                    </div>
-                </div>
-                <button class="update-btn" onclick="openModal(${item.id})">Update Status</button>
-            </div>
-        `;
-        menuGrid.appendChild(card);
-    });
-}
-
-function renderTeamGrid() {
-    teamGrid.innerHTML = '';
-    // Extract unique members
-    const members = [...new Set(menuItems.map(item => item.name))];
-    members.forEach(member => {
-        const memberItems = menuItems.filter(i => i.name === member).map(i => i.food).join(', ');
-        const card = document.createElement('div');
-        card.className = 'team-card';
-        card.innerHTML = `
-            <div class="team-avatar">🧑‍💼</div>
-            <div class="team-name">${member}</div>
-            <div class="team-role">Bringing: ${memberItems}</div>
-        `;
-        teamGrid.appendChild(card);
-    });
-}
-
-function renderGalleryGrid() {
-    galleryGrid.innerHTML = '';
-    menuItems.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `
-            <img src="${item.img}" alt="${item.food}" class="card-image">
-            <div class="card-body">
-                <div class="card-header" style="border: none; padding-bottom: 0;">
-                    <div class="food-name" style="text-align: center; margin: 0;">${item.food}</div>
+                    <div class="qty-line">Quantity: <strong>${escapeHtml(item.quantity)}</strong></div>
                 </div>
             </div>
-        `;
-        galleryGrid.appendChild(card);
+        `).join('');
+        $('menu-empty').hidden = data.items.length > 0;
+        $('stat-dishes').textContent = data.items.length;
+        $('stat-members').textContent = data.member_count;
+    } catch (err) {
+        $('menu-grid').innerHTML = '';
+        $('menu-empty').hidden = false;
+        console.error(err);
+    }
+}
+
+// ---------- Member: my dish ----------
+let pendingImage = null;
+
+async function loadMyDish() {
+    try {
+        const data = await api('dish');
+        myDish = data.dish;
+        editing = false;
+        renderMyDish();
+    } catch (err) {
+        toast(err.message);
+    }
+}
+
+function renderMyDish() {
+    const hasDish = !!myDish;
+    const locked = hasDish && myDish.locked;
+    const showForm = !hasDish || editing;
+
+    $('mine-locked-note').hidden = !locked;
+    $('mine-current').hidden = !hasDish || editing;
+    $('mine-form').hidden = !showForm;
+    $('mine-edit-btn').hidden = locked;
+    $('mine-cancel').hidden = !editing;
+    $('mine-error').textContent = '';
+
+    if (hasDish) {
+        $('mine-current-img').src = myDish.image;
+        $('mine-current-food').textContent = myDish.food_name;
+        $('mine-current-qty').textContent = myDish.quantity;
+        $('mine-current-status').textContent = locked ? '🔒 Final' : '✏️ You can change this one time';
+        $('mine-current-status').className = `lock-pill ${locked ? 'locked' : 'open'}`;
+    }
+
+    if (!hasDish) {
+        $('mine-help').textContent = "Tell everyone what you're bringing. After saving, you can change it only once.";
+        $('mine-form-warning').textContent = 'You can change your dish one time after saving. After that it is fixed.';
+        $('mine-save').textContent = 'Save my dish';
+        $('dish-photo-hint').textContent = 'Required.';
+    } else if (editing) {
+        $('mine-help').textContent = 'This is your one change.';
+        $('mine-form-warning').textContent = '⚠️ This is your only change. After you save, your dish is locked for good.';
+        $('mine-save').textContent = 'Save and lock';
+        $('dish-photo-hint').textContent = 'Leave empty to keep your current photo.';
+    } else {
+        $('mine-help').textContent = locked ? 'Thanks! Your dish is final.' : 'Your dish is saved.';
+    }
+}
+
+$('mine-edit-btn').addEventListener('click', () => {
+    editing = true;
+    $('dish-food').value = myDish.food_name;
+    $('dish-qty').value = myDish.quantity;
+    resetPhoto();
+    renderMyDish();
+});
+
+$('mine-cancel').addEventListener('click', () => {
+    editing = false;
+    renderMyDish();
+});
+
+function resetPhoto() {
+    pendingImage = null;
+    $('dish-photo').value = '';
+    $('dish-preview').hidden = true;
+}
+
+// Shrink the photo in the browser so it stays small to store and quick to load.
+function resizeImage(file, maxSide = 900, quality = 0.75) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read that file.'));
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('That file is not an image we can read.'));
+            img.onload = () => {
+                const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
     });
 }
 
-function switchTab(tabId) {
-    // Hide all views
-    viewEvents.style.display = 'none';
-    viewTeam.style.display = 'none';
-    viewGallery.style.display = 'none';
-    
-    // Remove active class
-    navEvents.classList.remove('active');
-    navTeam.classList.remove('active');
-    navGallery.classList.remove('active');
-    
-    if (tabId === 'events') {
-        viewEvents.style.display = 'block';
-        navEvents.classList.add('active');
-    } else if (tabId === 'team') {
-        viewTeam.style.display = 'block';
-        navTeam.classList.add('active');
-    } else if (tabId === 'gallery') {
-        viewGallery.style.display = 'block';
-        navGallery.classList.add('active');
-    }
-}
-
-navEvents.addEventListener('click', () => switchTab('events'));
-navTeam.addEventListener('click', () => switchTab('team'));
-navGallery.addEventListener('click', () => switchTab('gallery'));
-
-function openModal(id) {
-    const item = menuItems.find(i => i.id === id);
-    if (!item) return;
-
-    currentEditingId = id;
-    modalTitle.textContent = `Update: ${item.name}`;
-    modalFood.textContent = `Food: ${item.food}`;
-    progressStatusInput.value = item.status;
-    progressPercentageInput.value = item.progress;
-    progressPercentageVal.textContent = `${item.progress}%`;
-
-    document.getElementById('login-username').value = '';
-    document.getElementById('login-password').value = '';
-
-    modal.style.display = 'flex';
-}
-
-function closeModal() {
-    modal.style.display = 'none';
-    currentEditingId = null;
-}
-
-// Event Listeners
-closeBtn.addEventListener('click', closeModal);
-
-window.addEventListener('click', (e) => {
-    if (e.target === modal) {
-        closeModal();
+$('dish-photo').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) { resetPhoto(); return; }
+    try {
+        pendingImage = await resizeImage(file);
+        $('dish-preview').src = pendingImage;
+        $('dish-preview').hidden = false;
+        $('mine-error').textContent = '';
+    } catch (err) {
+        resetPhoto();
+        $('mine-error').textContent = err.message;
     }
 });
 
-progressPercentageInput.addEventListener('input', (e) => {
-    progressPercentageVal.textContent = `${e.target.value}%`;
+$('mine-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const food = $('dish-food').value.trim();
+    const quantity = $('dish-qty').value.trim();
+    if (!myDish && !pendingImage) {
+        $('mine-error').textContent = 'Add a photo of the food.';
+        return;
+    }
+    if (editing && !confirm('This is your only change. After saving, your dish is locked. Continue?')) return;
 
-    // Auto-update status based on slider if they haven't explicitly chosen ready
-    const val = parseInt(e.target.value);
-    if (val === 0) progressStatusInput.value = 'Not Started';
-    else if (val > 0 && val < 25) progressStatusInput.value = 'Shopping Done';
-    else if (val >= 25 && val < 60) progressStatusInput.value = 'Preparing';
-    else if (val >= 60 && val < 100) progressStatusInput.value = 'Cooking';
-    else if (val === 100) progressStatusInput.value = 'Ready';
+    const button = $('mine-save');
+    button.disabled = true;
+    $('mine-error').textContent = '';
+    try {
+        const data = await api('dish', {
+            method: 'POST',
+            body: { food_name: food, quantity, image: pendingImage || undefined },
+        });
+        myDish = data.dish;
+        editing = false;
+        resetPhoto();
+        renderMyDish();
+        toast(myDish.locked ? 'Saved. Your dish is now locked.' : 'Saved! You can change it once if needed.');
+    } catch (err) {
+        $('mine-error').textContent = err.message;
+        if (/locked/i.test(err.message)) loadMyDish();
+    } finally {
+        button.disabled = false;
+    }
 });
 
-progressStatusInput.addEventListener('change', (e) => {
-    const status = e.target.value;
-    if (status === 'Not Started') progressPercentageInput.value = 0;
-    else if (status === 'Shopping Done' && progressPercentageInput.value < 10) progressPercentageInput.value = 25;
-    else if (status === 'Preparing' && progressPercentageInput.value < 25) progressPercentageInput.value = 50;
-    else if (status === 'Cooking' && progressPercentageInput.value < 60) progressPercentageInput.value = 75;
-    else if (status === 'Ready') progressPercentageInput.value = 100;
+// ---------- Admin: people ----------
+async function loadPeople() {
+    try {
+        const data = await api('members');
+        const body = $('people-body');
+        body.innerHTML = data.members.map((m) => {
+            const dish = m.dish
+                ? `${escapeHtml(m.dish.food_name)} <span class="muted">(${escapeHtml(m.dish.quantity)})</span> ${m.dish.locked ? '🔒' : ''}`
+                : '<span class="muted">Not added yet</span>';
+            return `
+                <tr>
+                    <td>${escapeHtml(m.name)}</td>
+                    <td><code>${escapeHtml(m.username)}</code></td>
+                    <td>${dish}</td>
+                    <td class="row-actions">
+                        <button class="link-btn" data-reset="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Reset password</button>
+                        <button class="link-btn danger" data-remove="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Remove</button>
+                    </td>
+                </tr>`;
+        }).join('');
+        $('people-empty').hidden = data.members.length > 0;
+    } catch (err) {
+        $('admin-error').textContent = err.message;
+    }
+}
 
-    progressPercentageVal.textContent = `${progressPercentageInput.value}%`;
+function showCredentials(title, member, password) {
+    const message =
+        `Hi ${member.name}! You're in for the Crizac Year-End Potluck on 21 Dec 🎉\n` +
+        `Log in at ${location.origin} and add what you're bringing.\n\n` +
+        `Username: ${member.username}\n` +
+        `Password: ${password}`;
+    $('credential-title').textContent = title;
+    $('credential-text').textContent = message;
+    $('credential-card').hidden = false;
+    $('credential-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+$('credential-close').addEventListener('click', () => { $('credential-card').hidden = true; });
+$('credential-copy').addEventListener('click', async () => {
+    try {
+        await navigator.clipboard.writeText($('credential-text').textContent);
+        toast('Copied. Paste it to them on WhatsApp or chat.');
+    } catch {
+        toast('Copy failed. Select the text and copy it yourself.');
+    }
 });
 
-saveBtn.addEventListener('click', async () => {
-    if (currentEditingId === null) return;
+$('add-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = $('add-btn');
+    button.disabled = true;
+    $('admin-error').textContent = '';
+    try {
+        const data = await api('members', { method: 'POST', body: { name: $('add-name').value } });
+        $('add-name').value = '';
+        showCredentials(`${data.member.name} added`, data.member, data.password);
+        loadPeople();
+    } catch (err) {
+        $('admin-error').textContent = err.message;
+    } finally {
+        button.disabled = false;
+    }
+});
 
-    const itemIndex = menuItems.findIndex(i => i.id === currentEditingId);
-    if (itemIndex > -1) {
-        const item = menuItems[itemIndex];
-        
-        const inputUsername = document.getElementById('login-username').value.trim();
-        const inputPassword = document.getElementById('login-password').value.trim();
-
-        if (inputUsername.toLowerCase() !== item.name.toLowerCase()) {
-            alert("You are not the right person for the update status.");
-            return;
+$('people-body').addEventListener('click', async (e) => {
+    const resetId = e.target.dataset.reset;
+    const removeId = e.target.dataset.remove;
+    const name = e.target.dataset.name;
+    try {
+        if (resetId) {
+            if (!confirm(`Make a new password for ${name}? Their old one will stop working.`)) return;
+            const data = await api('members', { method: 'PATCH', body: { id: resetId } });
+            showCredentials(`New password for ${data.member.name}`, data.member, data.password);
+        } else if (removeId) {
+            if (!confirm(`Remove ${name} and their dish? This cannot be undone.`)) return;
+            await api(`members?id=${encodeURIComponent(removeId)}`, { method: 'DELETE' });
+            toast(`${name} removed.`);
+            loadPeople();
         }
-
-        const validUser = userCredentials.find(u => u.username.toLowerCase() === inputUsername.toLowerCase() && u.password === inputPassword);
-        if (!validUser) {
-            alert("Invalid credentials.");
-            return;
-        }
-
-        // Optimistic UI update
-        item.status = progressStatusInput.value;
-        item.progress = parseInt(progressPercentageInput.value);
-        
-        renderGrid();
-        renderTeamGrid();
-        renderGalleryGrid();
-        closeModal();
-        
-        // Save to backend
-        await saveData(item);
+    } catch (err) {
+        $('admin-error').textContent = err.message;
     }
 });
 
-// Init - render initially with default state, then load from backend
-renderGrid();
-renderTeamGrid();
-renderGalleryGrid();
-loadData();
+// ---------- Start ----------
+async function init() {
+    renderAuth();
+    if (localStorage.getItem(TOKEN_KEY)) {
+        try {
+            const me = await api('login');
+            session = { role: me.role, name: me.name };
+            renderAuth();
+        } catch {
+            localStorage.removeItem(TOKEN_KEY);
+        }
+    }
+    show('menu');
+}
+
+init();

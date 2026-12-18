@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crizac Team Potluck</title>
+    <title>Crizac Year-End Potluck · 21 Dec</title>
     <link rel="stylesheet" href="style.css">
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap"
@@ -13,7 +13,6 @@
 </head>
 
 <body>
-    <!-- Corporate Navbar -->
     <nav class="navbar">
         <div class="nav-container">
             <div class="brand">
@@ -21,136 +20,185 @@
                 <span class="brand-text">Crizac Life</span>
             </div>
             <div class="nav-links">
-                <span class="nav-item active" id="nav-events">Events</span>
-                <span class="nav-item" id="nav-team">Team</span>
-                <span class="nav-item" id="nav-gallery">Gallery</span>
+                <span class="nav-item active" id="nav-menu">Menu</span>
+                <span class="nav-item" id="nav-mine" hidden>My Dish</span>
+                <span class="nav-item" id="nav-admin" hidden>People</span>
+                <button class="nav-btn" id="nav-login">Log in</button>
+                <button class="nav-btn nav-btn-ghost" id="nav-logout" hidden>Log out</button>
             </div>
         </div>
     </nav>
 
     <div class="container">
-        <!-- Event Hero Section -->
         <header class="hero">
             <div class="hero-content">
-                <div class="badge">Office Gathering</div>
-                <h1 class="main-title">Monday Potluck <span>2026</span></h1>
-                <p class="subtitle">Join us for a wonderful afternoon of home-cooked meals, great conversations, and
-                    team bonding.</p>
+                <div class="badge">Year-End Celebration</div>
+                <h1 class="main-title">Year-End Potluck <span>2026</span></h1>
+                <p class="subtitle">Home-cooked meals, great conversations and team bonding. Log in with the
+                    details you were given to add what you're bringing.</p>
                 <div class="event-details">
                     <div class="detail-item">
                         <span class="icon">📅</span>
                         <div>
                             <strong>Date</strong>
-                            <span>June 15, Monday</span>
+                            <span>Monday, 21 December</span>
                         </div>
                     </div>
                     <div class="detail-item">
-                        <span class="icon">📍</span>
+                        <span class="icon">🍲</span>
                         <div>
-                            <strong>Location</strong>
-                            <span>Main Cafeteria</span>
+                            <strong>Dishes</strong>
+                            <span id="stat-dishes">0</span>
                         </div>
                     </div>
                     <div class="detail-item">
                         <span class="icon">👥</span>
                         <div>
-                            <strong>Attendees</strong>
-                            <span>17 Members</span>
+                            <strong>Members</strong>
+                            <span id="stat-members">0</span>
+                        </div>
+                    </div>
+                    <div class="detail-item" id="signed-in-box" hidden>
+                        <span class="icon">🙋</span>
+                        <div>
+                            <strong>Signed in as</strong>
+                            <span id="signed-in-name"></span>
                         </div>
                     </div>
                 </div>
             </div>
         </header>
 
-        <!-- Events View -->
-        <div id="view-events">
+        <!-- Public menu -->
+        <section id="view-menu">
             <div class="section-header">
                 <h2>The Menu</h2>
-                <p>Track what everyone is bringing and their preparation status.</p>
+                <p>What everyone is bringing.</p>
             </div>
-            <div class="menu-grid" id="menu-grid">
-                <!-- Cards will be populated by JS -->
+            <div class="menu-grid" id="menu-grid"></div>
+            <div class="empty-state" id="menu-empty" hidden>
+                <div class="empty-icon">🍽️</div>
+                <p>No dishes yet. Once people log in and add their food, it will show up here.</p>
             </div>
-        </div>
+        </section>
 
-        <!-- Team View -->
-        <div id="view-team" style="display: none;">
+        <!-- Member: my dish -->
+        <section id="view-mine" hidden>
             <div class="section-header">
-                <h2>Our Amazing Team</h2>
-                <p>The wonderful people participating in the potluck.</p>
+                <h2>My Dish</h2>
+                <p id="mine-help">Tell everyone what you're bringing.</p>
             </div>
-            <div class="team-grid" id="team-grid">
-                <!-- Team cards populated by JS -->
-            </div>
-        </div>
 
-        <!-- Gallery View -->
-        <div id="view-gallery" style="display: none;">
+            <div class="panel" id="mine-locked-note" hidden>
+                <strong>🔒 Your dish is locked.</strong> You've already used your one change, so this is final.
+            </div>
+
+            <div class="panel" id="mine-current" hidden>
+                <div class="mine-current">
+                    <img id="mine-current-img" alt="">
+                    <div>
+                        <div class="food-name" id="mine-current-food"></div>
+                        <div class="qty-line">Quantity: <span id="mine-current-qty"></span></div>
+                        <div class="lock-pill" id="mine-current-status"></div>
+                    </div>
+                </div>
+                <button class="save-btn secondary-btn" id="mine-edit-btn">Use my one change</button>
+            </div>
+
+            <form class="panel form-panel" id="mine-form" hidden>
+                <div class="warning" id="mine-form-warning"></div>
+                <div class="form-group">
+                    <label for="dish-food">Food name</label>
+                    <input type="text" id="dish-food" maxlength="80" placeholder="e.g. Chicken Biryani" required>
+                </div>
+                <div class="form-group">
+                    <label for="dish-qty">Quantity</label>
+                    <input type="text" id="dish-qty" maxlength="80" placeholder="e.g. 2 kg, serves 10" required>
+                </div>
+                <div class="form-group">
+                    <label for="dish-photo">Photo of the food</label>
+                    <input type="file" id="dish-photo" accept="image/*">
+                    <img id="dish-preview" class="photo-preview" alt="" hidden>
+                    <small id="dish-photo-hint"></small>
+                </div>
+                <div class="form-error" id="mine-error"></div>
+                <div class="form-actions">
+                    <button type="button" class="save-btn secondary-btn" id="mine-cancel" hidden>Cancel</button>
+                    <button type="submit" class="save-btn" id="mine-save">Save</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Admin: people -->
+        <section id="view-admin" hidden>
             <div class="section-header">
-                <h2>The Menu Gallery</h2>
-                <p>A feast for the eyes.</p>
+                <h2>People</h2>
+                <p>Add someone, then share their username and password with them.</p>
             </div>
-            <div class="menu-grid" id="gallery-grid">
-                <!-- Gallery cards populated by JS -->
+
+            <form class="panel add-person" id="add-form">
+                <input type="text" id="add-name" maxlength="60" placeholder="Person's name" required>
+                <button type="submit" class="save-btn" id="add-btn">Add person</button>
+            </form>
+            <div class="form-error" id="admin-error"></div>
+
+            <div class="panel credential-card" id="credential-card" hidden>
+                <div class="credential-title" id="credential-title"></div>
+                <p class="credential-note">Copy this now. The password is only shown once. You can reset it later if
+                    it gets lost.</p>
+                <pre id="credential-text"></pre>
+                <div class="form-actions">
+                    <button class="save-btn secondary-btn" id="credential-close">Done</button>
+                    <button class="save-btn" id="credential-copy">Copy message</button>
+                </div>
             </div>
-        </div>
+
+            <div class="panel table-panel">
+                <table class="people-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Username</th>
+                            <th>Dish</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="people-body"></tbody>
+                </table>
+                <div class="empty-state small" id="people-empty" hidden>No one added yet.</div>
+            </div>
+        </section>
 
         <footer class="footer">
             <div class="footer-banner">
-                <p><strong>Crizac Potluck</strong> — Let's enjoy, share and make it a memorable day! ❤️</p>
-                <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--gray-600);">🌟 Special thanks to
-                    <strong>Meghaa</strong> for organizing this wonderful event!</p>
+                <p><strong>Crizac Year-End Potluck · 21 Dec</strong> — Let's wrap up the year together, enjoy, share and make it a memorable day! ❤️</p>
             </div>
         </footer>
     </div>
 
-    <!-- Modal for updating progress -->
-    <div id="progress-modal" class="modal">
+    <!-- Login modal -->
+    <div id="login-modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 id="modal-title">Update Status</h2>
-                <span class="close-btn">&times;</span>
+                <h2>Log in</h2>
+                <span class="close-btn" id="login-close">&times;</span>
             </div>
-            <div class="modal-body">
-                <div class="modal-info">
-                    <span class="info-label">Dish</span>
-                    <span id="modal-food" class="info-value"></span>
+            <form class="modal-body" id="login-form">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" autocomplete="username" required>
                 </div>
-
-                <div class="progress-form">
-                    <div class="form-group">
-                        <label for="login-username">Username</label>
-                        <input type="text" id="login-username" placeholder="Enter your name" style="width: 100%; padding: 0.5rem; border: 1px solid var(--gray-200); border-radius: 4px; font-family: inherit;">
-                    </div>
-                    <div class="form-group">
-                        <label for="login-password">Password</label>
-                        <input type="password" id="login-password" placeholder="Enter your password" style="width: 100%; padding: 0.5rem; border: 1px solid var(--gray-200); border-radius: 4px; font-family: inherit;">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="progress-status">Current Stage</label>
-                        <select id="progress-status">
-                            <option value="Not Started">Not Started</option>
-                            <option value="Shopping Done">Shopping Done</option>
-                            <option value="Preparing">Preparing</option>
-                            <option value="Cooking">Cooking</option>
-                            <option value="Ready">Ready</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Readiness Percentage</label>
-                        <div class="progress-bar-container">
-                            <input type="range" id="progress-percentage" min="0" max="100" value="0">
-                            <span id="progress-percentage-val" class="percentage-badge">0%</span>
-                        </div>
-                    </div>
-
-                    <button id="save-progress" class="save-btn">Save Updates</button>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" autocomplete="current-password" required>
                 </div>
-            </div>
+                <div class="form-error" id="login-error"></div>
+                <button type="submit" class="save-btn" id="login-submit">Log in</button>
+            </form>
         </div>
     </div>
+
+    <div class="toast" id="toast"></div>
 
     <script src="script.js"></script>
 </body>
