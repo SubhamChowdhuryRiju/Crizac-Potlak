@@ -878,7 +878,7 @@ input[type="text"]:focus, input[type="password"]:focus {
     body:not([data-view="menu"]) .hero .subtitle,
     body:not([data-view="menu"]) .hero-count { display: none; }
     body:not([data-view="menu"]) .main-title { font-size: 2rem; }
-    body:not([data-view="menu"]) .hero { padding-bottom: 2.25rem; }
+    body:not([data-view="menu"]) .hero { padding-bottom: 5.5rem; }
 }
 
 /* =========================================================
@@ -1032,9 +1032,47 @@ input[type="text"]:focus, input[type="password"]:focus {
 
 .footer p::before { content: '🎄 '; }
 
+/* Santa's sleigh crossing the sky, and a snowy row of trees with Santa on the hem */
+.hero { padding-bottom: 7rem; }
+.sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.sleigh {
+    position: absolute;
+    top: 14px;
+    left: 0;
+    width: 170px;
+    filter: drop-shadow(0 0 6px rgba(255, 230, 170, 0.35));
+    animation: fly 26s linear infinite;
+    animation-delay: -6s;
+}
+@keyframes fly {
+    0% { transform: translate(-200px, 40px) rotate(-4deg); }
+    50% { transform: translate(50vw, 0) rotate(-1deg); }
+    100% { transform: translate(calc(100vw + 40px), 30px) rotate(3deg); }
+}
+.treeline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 128px;
+    pointer-events: none;
+}
+.treeline circle[r="3"], .treeline circle[r="2.6"] { animation: twinkle 1.6s ease-in-out infinite alternate; }
+.treeline circle[fill="#ffd35c"], .treeline circle[fill="#5fe08a"] { animation-delay: -0.8s; }
+.santa { animation: wave 2.4s ease-in-out infinite; transform-box: fill-box; }
+@keyframes wave {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -2px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .lights::before, .lights::after, .hero::before { animation: none; }
+    .lights::before, .lights::after, .hero::before, .treeline circle, .santa { animation: none; }
+    .sleigh { animation: none; transform: translate(62vw, 4px); }
 }
 @media (max-width: 720px) {
     body[data-auth="none"] .nav-item { display: none; }
+    .hero { padding-bottom: 5.5rem; }
+    .treeline { height: 93px; }
+    .sleigh { width: 120px; top: 6px; }
 }
