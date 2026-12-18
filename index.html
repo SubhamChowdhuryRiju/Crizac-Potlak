@@ -65,7 +65,8 @@
         <!-- Member: my dish -->
         <section id="view-mine" hidden>
             <div class="section-header">
-                <h2>My dish</h2>
+                <button class="back-link" id="mine-back" hidden>Back to people</button>
+                <h2 id="mine-title">My dish</h2>
                 <p id="mine-help">Tell everyone what you're bringing.</p>
             </div>
 
@@ -83,10 +84,24 @@
                         <button class="save-btn secondary-btn" id="mine-edit-btn">Use my one change</button>
                     </div>
                 </div>
+                <div class="progress-block">
+                    <div class="progress-head">
+                        <strong>Cooking progress</strong>
+                        <span id="progress-label"></span>
+                    </div>
+                    <div class="bar" aria-hidden="true"><div class="bar-fill" id="progress-fill"></div></div>
+                    <p class="progress-help">Update this as you shop and cook, so everyone can see how it's going. It doesn't count as a change to your dish.</p>
+                    <div class="stage-picker" id="stage-picker" role="group" aria-label="Cooking progress"></div>
+                </div>
             </div>
 
             <form class="panel form-panel" id="mine-form" hidden>
                 <div class="warning" id="mine-form-warning"></div>
+                <p class="required-note">All fields are required.</p>
+                <div class="form-group" id="name-group" hidden>
+                    <label for="dish-name">Your name, as people will see it</label>
+                    <input type="text" id="dish-name" maxlength="60">
+                </div>
                 <div class="form-group">
                     <label for="dish-food">Food name</label>
                     <input type="text" id="dish-food" maxlength="80" placeholder="e.g. Chicken Biryani" required>
@@ -96,12 +111,12 @@
                     <input type="text" id="dish-qty" maxlength="80" placeholder="e.g. 2 kg, serves 10" required>
                 </div>
                 <div class="form-group">
-                    <span class="label">Photo of the food</span>
+                    <span class="label" id="dish-photo-label">Photo of the food</span>
                     <label class="file-drop" for="dish-photo">
                         <img id="dish-preview" class="photo-preview" alt="" hidden>
                         <span class="file-drop-text">Choose a photo</span>
                     </label>
-                    <input type="file" id="dish-photo" accept="image/*" class="visually-hidden">
+                    <input type="file" id="dish-photo" accept="image/*" class="visually-hidden" aria-labelledby="dish-photo-label">
                     <small id="dish-photo-hint"></small>
                 </div>
                 <div class="form-error" id="mine-error" role="alert"></div>

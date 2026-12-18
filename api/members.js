@@ -1,5 +1,22 @@
 // Admin only: add people, list them, reset their password, remove them.
-const { HttpError, db, hashPassword, generatePassword, requireRole, readBody, handler } = require('./_lib');
+const {
+  HttpError,
+  db,
+  hashPassword,
+  generatePassword,
+  requireRole,
+  readBody,
+  adminUsername,
+  ensureAdminMember,
+  handler,
+} = require('./_lib');
+
+async function refuseAdminRow(id) {
+  const rows = await db('GET', `members?select=username&id=eq.${encodeURIComponent(id)}`);
+  if (rows && rows[0] && rows[0].username === adminUsername()) {
+    throw new HttpError(400, 'This is your own entry. Your login is set in Vercel.');
+  }
+}
 
 function makeUsername(name) {
   const base = name
@@ -23,15 +40,19 @@ async function uniqueUsername(name) {
 module.exports = handler({
   GET: async (req) => {
     requireRole(req, 'admin');
+    await ensureAdminMember();
     const members = await db('GET', 'members?select=id,name,username,created_at&order=created_at.asc');
-    const dishes = await db('GET', 'dishes?select=member_id,food_name,quantity,edit_count');
+    const dishes = await db('GET', 'dishes?select=*');
     const byMember = new Map((dishes || []).map((d) => [d.member_id, d]));
     return {
       members: (members || []).map((m) => {
         const dish = byMember.get(m.id);
         return {
           ...m,
-          dish: dish ? { food_name: dish.food_name, quantity: dish.quantity, locked: dish.edit_count >= 1 } : null,
+          is_admin: m.username === adminUsername(),
+          dish: dish
+            ? { food_name: dish.food_name, quantity: dish.quantity, locked: dish.edit_count >= 1, progress: dish.progress || 0 }
+            : null,
         };
       }),
     };
@@ -61,6 +82,7 @@ module.exports = handler({
     requireRole(req, 'admin');
     const id = String(readBody(req).id || '');
     if (!id) throw new HttpError(400, 'Missing member id.');
+    await refuseAdminRow(id);
     const password = generatePassword();
     const rows = await db(
       'PATCH',
@@ -76,6 +98,7 @@ module.exports = handler({
     requireRole(req, 'admin');
     const id = String((req.query && req.query.id) || readBody(req).id || '');
     if (!id) throw new HttpError(400, 'Missing member id.');
+    await refuseAdminRow(id);
     await db('DELETE', `dishes?member_id=eq.${encodeURIComponent(id)}`);
     await db('DELETE', `members?id=eq.${encodeURIComponent(id)}`);
     return { ok: true };

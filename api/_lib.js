@@ -115,10 +115,30 @@ function getSession(req) {
   return verifyToken(token);
 }
 
-function requireRole(req, role) {
+function requireRole(req, ...roles) {
   const session = getSession(req);
-  if (!session || session.role !== role) throw new HttpError(401, 'Please log in again.');
+  if (!session || !roles.includes(session.role)) throw new HttpError(401, 'Please log in again.');
   return session;
+}
+
+// The organiser also brings food, so the admin gets a members row of their own.
+// It has no usable password: the admin always logs in with ADMIN_USERNAME / ADMIN_PASSWORD.
+function adminUsername() {
+  return String(ADMIN_USERNAME || 'admin').toLowerCase();
+}
+
+async function ensureAdminMember() {
+  const username = adminUsername();
+  const rows = await db('GET', `members?select=id,name&username=eq.${encodeURIComponent(username)}`);
+  if (rows && rows.length) return rows[0];
+  const name = process.env.ADMIN_NAME || username.split('@')[0];
+  const created = await db(
+    'POST',
+    'members',
+    { name, username, password_hash: '!admin' },
+    'return=representation'
+  );
+  return created[0];
 }
 
 // ---------- Request helpers ----------
@@ -162,6 +182,8 @@ module.exports = {
   sign,
   getSession,
   requireRole,
+  adminUsername,
+  ensureAdminMember,
   readBody,
   handler,
 };

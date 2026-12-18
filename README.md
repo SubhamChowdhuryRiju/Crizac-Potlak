@@ -6,6 +6,10 @@ A small portal for the office potluck.
 - **People** log in and add the food they're bringing: name, photo and quantity.
   After saving they can change it **once**. After that it is locked for good (enforced on the server).
 - People can change their own password from the My dish page.
+- Everyone updates a **cooking progress** bar (Not started → Ready) from home; it shows on the menu and doesn't use up their change.
+- The **admin** has their own dish too (My dish), can change it any time, and can add or edit anyone's dish from People, even after it's locked.
+
+If you ran `setup.sql` before the progress bar existed, run [`supabase/add-progress.sql`](supabase/add-progress.sql) once.
 - **Everyone** can see the menu on the home page.
 
 ## Setup (one time)
